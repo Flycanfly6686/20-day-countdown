@@ -16,18 +16,31 @@ interface Props {
 }
 
 /** 結束回合預告：現在按下去會扣多少精神、從哪裡來 */
+/** 結束回合的預告等級：給按鈕上色、給預覽框用 */
+export function forecastLevel(state: CombatState): '' | 'safe' | 'warn' | 'fatal' {
+  const f = forecastEndTurn(state);
+  return f.total === 0 ? 'safe' : f.total >= state.sanity ? 'fatal' : f.total >= 10 ? 'warn' : '';
+}
+
+/** 滑鼠移到「結束回合」上才出現的預覽 */
 function Forecast({ state }: { state: CombatState }) {
   const f = forecastEndTurn(state);
-  const parts: string[] = [];
-  if (f.pressure > 0) parts.push(f.blocked > 0 ? `施壓 ${f.pressure}（推託擋 ${f.blocked}）` : `施壓 ${f.pressure}`);
-  if (f.deadline > 0) parts.push(`⏰ 到期 ${f.deadline}（擋不住）`);
-  if (f.chores > 0) parts.push(`雜事 ${f.chores}`);
-  const level = f.total === 0 ? 'safe' : f.total >= state.sanity ? 'fatal' : f.total >= 10 ? 'warn' : '';
+  const rows: [string, string][] = [];
+  if (f.pressure > 0) rows.push(['💢 施壓', f.blocked > 0 ? `${f.pressure}（推託擋 ${f.blocked}，扣 ${f.pressure - f.blocked}）` : `${f.pressure}`]);
+  if (f.deadline > 0) rows.push(['⏰ 到期', `${f.deadline}（擋不住）`]);
+  if (f.chores > 0) rows.push(['📎 手上的雜事', `${f.chores}`]);
+  if (f.waver > 0) rows.push(['🪤 動搖', `+${f.waver}`]);
   return (
-    <span className={`forecast ${level}`} title="甩鍋、擋掉可以讓施壓歸零；推託可以擋施壓；到期的傷害只能靠把工作做完或延後截止。">
-      {f.total === 0 ? '✅ 結束回合預計：不扣精神' : `結束回合預計：精神 -${f.total}｜${parts.join('＋')}`}
-      {f.waver > 0 && ` ｜🪤 動搖 +${f.waver}`}
-    </span>
+    <div className={`forecast forecast-pop ${forecastLevel(state)}`} role="tooltip">
+      <div className="forecast-head">{f.total === 0 ? '✅ 現在結束回合：不扣精神' : `現在結束回合：精神 -${f.total}${f.total >= state.sanity ? '（會撐不住！）' : ''}`}</div>
+      {rows.map(([k, v]) => (
+        <div className="forecast-row" key={k}>
+          <span>{k}</span>
+          <b>{v}</b>
+        </div>
+      ))}
+      <div className="forecast-tip">甩鍋、擋掉讓施壓歸零；推託擋施壓；到期只能靠做完或延後截止。</div>
+    </div>
   );
 }
 
@@ -99,9 +112,9 @@ export function LogPanel({ log }: { log: string[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(() => {
     try {
-      return globalThis.localStorage?.getItem(LOG_KEY) !== '0';
+      return globalThis.localStorage?.getItem(LOG_KEY) === '1';
     } catch {
-      return true;
+      return false;
     }
   });
   useEffect(() => {
@@ -233,23 +246,24 @@ export function CombatView({ title, state, onChange, onFinish }: Props) {
         <ActorPanel state={state} face={yingFace(state)} name="小穎" label="精神" popups={popups} shaking={shaking.has('actor')} />
         <div className="midbar-actions">
           <span className="hint">
-            {selected !== null ? '點一件工作當目標' : '把牌往上拖曳打出；需要目標的牌拖到工作上'}
+            {selected !== null ? '👉 點一件工作當目標' : '往上拖曳出牌（要目標的拖到工作上）'}
           </span>
-          {!finished && <Forecast state={state} />}
           {(() => {
             const due = state.enemies.filter((e) => e.workload > 0 && deadlineAfterTurn(e) <= 0);
             const dmg = due.reduce((n, e) => n + e.deadlineDamage, 0);
             return (
-              <button
-                type="button"
-                data-tut="end-turn"
-                className={`btn primary ${due.length ? 'end-danger' : ''}`}
-                disabled={finished}
-                title={due.length ? `現在結束回合，${due.map((e) => `「${e.name}」`).join('')}會到期，直接扣 ${dmg} 精神（擋不住）` : undefined}
-                onClick={() => { setSelected(null); onChange(endTurn(state)); }}
-              >
-                結束回合 ⏎{due.length > 0 && <small className="end-warn">⚠ 有工作到期：-{dmg} 精神</small>}
-              </button>
+              <div className="end-turn-wrap">
+                <button
+                  type="button"
+                  data-tut="end-turn"
+                  className={`btn primary ${due.length || forecastLevel(state) === 'fatal' ? 'end-danger' : ''}`}
+                  disabled={finished}
+                  onClick={() => { setSelected(null); onChange(endTurn(state)); }}
+                >
+                  結束回合 ⏎{due.length > 0 && <small className="end-warn">⚠ 有工作到期：-{dmg} 精神</small>}
+                </button>
+                {!finished && <Forecast state={state} />}
+              </div>
             );
           })()}
         </div>

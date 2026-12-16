@@ -53,7 +53,7 @@ import {
 } from './flow';
 import { GachaScreen } from './GachaScreen';
 import { Help, OpenHelpContext, useOpenHelp } from './Help';
-import { MainMenu, SlotScreen } from './MainMenu';
+import { MainMenu, SaveDialog, SlotScreen } from './MainMenu';
 import { PixelSprite } from './PixelSprite';
 import { addToAlbum, isUnlocked, loadSlot, markCleared, saveSlot, type RunState } from './save';
 import { Tutorial } from './Tutorial';
@@ -101,6 +101,7 @@ function Game({ initial }: { initial?: RunState }) {
   const [screen, setScreen] = useState<Screen>(initial ? { kind: 'game' } : { kind: 'menu' });
   const [slot, setSlot] = useState<number | null>(null);
   const [run, setRun] = useState<RunState>(() => initial ?? freshRun());
+  const [saving, setSaving] = useState(false);
 
   // 自動存檔：進度有任何變化就存
   useEffect(() => {
@@ -154,7 +155,12 @@ function Game({ initial }: { initial?: RunState }) {
   const stats = brawlStatsOf(run);
   const previewStats = brawlStatsOf(run, pickedIds);
   const choresGiven = given.filter(isChore).length;
-  const calendarBar = <Calendar day={day} calendar={run.calendar} history={run.history} onMenu={toMenu} difficulty={run.difficulty} />;
+  const calendarBar = (
+    <>
+      <Calendar day={day} calendar={run.calendar} history={run.history} onMenu={toMenu} onSave={() => setSaving(true)} difficulty={run.difficulty} />
+      {saving && <SaveDialog run={run} current={slot} onClose={() => setSaving(false)} />}
+    </>
+  );
 
   function togglePick(i: number) {
     const next = new Set(picked);
@@ -260,6 +266,7 @@ function Game({ initial }: { initial?: RunState }) {
         {calendarBar}
         {fromBattle && <p className="day-note">🌙 下班了，精神回復 {REST_HEAL}（明天 {run.sanity}/{MAX_SANITY}）</p>}
         <GachaScreen
+          difficulty={run.difficulty}
           pulls={run.pulls}
           revealed={run.revealed}
           reasons={run.ticketReasons}

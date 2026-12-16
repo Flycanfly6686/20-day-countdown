@@ -33,14 +33,14 @@ export function DayCell({ day, today, plan, done, big }: CellProps) {
 }
 
 /** 畫面上方的月曆條：20 格，今天亮起來 */
-export function Calendar({ day, calendar, history, onMenu, difficulty }: { day: number; calendar: DayPlan[]; history: NodeKind[]; onMenu?: () => void; difficulty?: Difficulty }) {
+export function Calendar({ day, calendar, history, onMenu, onSave, difficulty }: { day: number; calendar: DayPlan[]; history: NodeKind[]; onMenu?: () => void; onSave?: () => void; difficulty?: Difficulty }) {
   const diff = difficultyDef(difficulty);
   const openHelp = useOpenHelp();
   return (
     <div className="calendar">
       <span className="calendar-title">
         {diff.id !== 'normal' && <span className={`diff-tag diff-${diff.id}`} title={diff.desc}>{diff.icon} {diff.label}</span>}
-        📅 {dayLabel(day)}｜離職倒數 <b>{daysLeft(day)}</b> 天
+        📅 <span className="cal-date">{dayLabel(day)}｜</span>離職倒數 <b>{daysLeft(day)}</b> 天
       </span>
       <div className="cal-strip">
         {Array.from({ length: TOTAL_DAYS / 5 }, (_, w) => (
@@ -52,12 +52,17 @@ export function Calendar({ day, calendar, history, onMenu, difficulty }: { day: 
         ))}
       </div>
       <AudioToggles />
-      <button type="button" className="btn tiny menu-btn" onClick={openHelp}>
-        ❓ 說明
+      <button type="button" className="btn tiny menu-btn" onClick={openHelp} title="遊戲說明">
+        ❓<span className="btn-label"> 說明</span>
       </button>
+      {onSave && (
+        <button type="button" className="btn tiny" onClick={onSave} title="把目前進度另存到一格">
+          📥<span className="btn-label"> 存檔</span>
+        </button>
+      )}
       {onMenu && (
         <button type="button" className="btn tiny" onClick={onMenu} title="進度已自動存檔">
-          💾 回主畫面
+          🏠<span className="btn-label"> 回主畫面</span>
         </button>
       )}
     </div>

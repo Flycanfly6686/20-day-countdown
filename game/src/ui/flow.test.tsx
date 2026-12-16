@@ -42,7 +42,7 @@ function act(r: RunState, i: number): RunState {
     }
     case 'battle':
       // 這裡只測流程不測平衡：精神補滿，確保走得完
-      return afterBattle(r, playBattle({ ...r.battle!, sanity: 9999, maxSanity: 9999 }));
+      return afterBattle(r, playBattle({ ...r.battle!, sanity: 9999, maxSanity: 9999, waverMax: null }));
     case 'gacha':
       return afterGacha(r);
     case 'handover':

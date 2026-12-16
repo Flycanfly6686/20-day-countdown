@@ -92,9 +92,9 @@ export function EnemyView({ state, enemy, highlight, forced, shaking, popups, on
         title={`截止時間：每回合結束倒數 1（被催促時倒數 2）。倒數到 0 時直接扣 ${enemy.deadlineDamage} ${label}，推託擋不住，然後重新倒數。`}
       >
         {after <= 0 ? (
-          <>⚠ 這回合結束就到期：扣 {enemy.deadlineDamage} {label}（擋不住）</>
+          <>⚠ 這回合結束就到期：扣 {enemy.deadlineDamage} {label}<span className="nobr">（擋不住）</span></>
         ) : (
-          <>⏰ 還剩 {enemy.deadline} 回合：沒做完扣 {enemy.deadlineDamage} {label}（擋不住）</>
+          <>⏰ 還剩 {enemy.deadline} 回合：沒做完扣 {enemy.deadlineDamage} {label}<span className="nobr">（擋不住）</span></>
         )}
         {rushing && <span className="rush-note">⏩ 被催了！這回合倒數 2 格（{enemy.deadline} → {Math.max(0, after)}）</span>}
       </div>

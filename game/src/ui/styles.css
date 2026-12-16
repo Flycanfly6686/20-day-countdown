@@ -2645,3 +2645,120 @@ hr {
 @media (max-width: 640px) {
   .difficulty-picker { grid-template-columns: 1fr; }
 }
+
+/* ---------- 中間列：人物狀態（左）＋操作（右）固定兩欄，狀態標籤變多也不會把按鈕擠下去 ---------- */
+.midbar { flex-wrap: nowrap; align-items: center; }
+.midbar > .actor-panel { flex: 0 1 auto; min-width: 0; }
+.actor-info { min-width: 0; max-width: 360px; }
+.midbar-actions {
+  flex: 1 1 0;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  row-gap: 6px;
+}
+.midbar-actions .hint { flex: 1 1 160px; min-width: 0; text-align: right; }
+.midbar-actions .btn { flex: 0 0 auto; }
+@media (max-width: 760px) {
+  .midbar { flex-wrap: wrap; }
+}
+.midbar-actions { flex-wrap: nowrap; }
+.midbar-actions .hint { flex: 1 1 0; }
+.midbar-actions .forecast { flex: 0 1 auto; min-width: 0; }
+
+/* =========================================================
+   UI 整理（v0.8）
+   ========================================================= */
+
+/* 中文斷行：避免最後一行只剩一個字（例如「上」「住）」） */
+body { text-wrap: pretty; }
+h1, h2, h3, h4,
+.card-name,
+.hint,
+.titlebar span,
+.intent,
+.clock-text,
+.bubble,
+.dialog-title { text-wrap: balance; }
+
+/* 結束回合：預告改成滑鼠移上去才出現 */
+.end-turn-wrap { position: relative; flex: 0 0 auto; }
+.forecast-pop {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  z-index: 50;
+  width: max-content;
+  max-width: 320px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: normal;
+  text-align: left;
+  background: #fff;
+  box-shadow: 0 0 0 3px var(--ink), 4px 4px 0 3px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity 0.12s, transform 0.12s, visibility 0.12s;
+  pointer-events: none;
+}
+.forecast-pop::after {
+  content: '';
+  position: absolute;
+  right: 40px;
+  top: 100%;
+  border: 8px solid transparent;
+  border-top-color: var(--ink);
+}
+.end-turn-wrap:hover .forecast-pop,
+.end-turn-wrap:focus-within .forecast-pop {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.forecast-pop.fatal { animation: none; }
+.forecast-head { font-weight: bold; font-size: 14px; }
+.forecast-row { display: flex; justify-content: space-between; gap: 16px; }
+.forecast-row b { font-weight: normal; }
+.forecast-tip { font-size: 11px; opacity: 0.75; border-top: 1px dashed currentColor; padding-top: 4px; }
+.forecast-pop.fatal .forecast-tip { opacity: 0.9; }
+
+/* 操作提示：不再擠在按鈕旁邊斷成兩行 */
+.midbar-actions .hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 卡片字多時縮小字級，不壓到底部徽章 */
+.card.mid-text .card-text { font-size: 11px; line-height: 1.4; }
+.card.long-text .card-text { font-size: 10.5px; line-height: 1.35; letter-spacing: -0.2px; }
+.card-name { line-height: 1.2; }
+
+/* 月曆列：窄螢幕時按鈕只顯示圖示，整列不換行 */
+@media (max-width: 1180px) {
+  .calendar .btn-label { display: none; }
+  .calendar .btn.tiny { padding-left: 8px; padding-right: 8px; }
+}
+/* 預覽要蓋在工作卡上面（拖曳中的牌 z-index 50 仍在最上層） */
+.midbar { position: relative; z-index: 10; }
+@media (max-width: 1180px) {
+  .calendar .cal-date { display: none; }
+  .calendar { gap: 4px; padding: 6px 8px; }
+  .cal-strip { gap: 5px; }
+}
+.nobr { white-space: nowrap; }
+.ticket-title, .deadline, .ticket-deadline { text-wrap: balance; }
+
+/* ---------- 手動存檔 ---------- */
+.save-overlay .window { max-height: 90vh; overflow-y: auto; }
+.save-overlay .titlebar { display: flex; justify-content: space-between; align-items: center; }
+.slot.current .slot-main { background: #fff6c8; }
+.slot.current .slot-main:disabled { opacity: 1; cursor: default; }
+.save-toast {
+  padding: 6px 10px;
+  background: var(--dodge-l);
+  box-shadow: 0 0 0 2px var(--ink);
+  font-weight: bold;
+}
+.save-toast.fail { background: var(--blame-l); }

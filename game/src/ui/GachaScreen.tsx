@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { getCard } from '../engine/combat';
-import { RARITY_LABEL, type GachaRarity } from '../engine/run';
+import { DIFFICULTIES, RARITY_LABEL, type Difficulty, type GachaRarity } from '../engine/run';
 import { play } from './audio';
 import { CardView } from './CardView';
 import { PixelSprite } from './PixelSprite';
@@ -13,9 +13,12 @@ interface Props {
   onReveal: (index: number) => void;
   onRevealAll: () => void;
   onCollect: () => void;
+  difficulty?: Difficulty;
 }
 
-export function GachaScreen({ pulls, revealed, reasons, onReveal, onRevealAll, onCollect }: Props) {
+export function GachaScreen({ pulls, revealed, reasons, onReveal, onRevealAll, onCollect, difficulty = 'normal' }: Props) {
+  const rates = DIFFICULTIES[difficulty].rates;
+  const pct = (n: number) => `${Math.round(n * 100)}%`;
   const [flash, setFlash] = useState<GachaRarity | null>(null);
   const shown = new Set(revealed);
   const allShown = pulls.every((_, i) => shown.has(i));
@@ -106,7 +109,7 @@ export function GachaScreen({ pulls, revealed, reasons, onReveal, onRevealAll, o
 
         <div className="gacha-foot">
           <span className="dim">
-            機率：普通 55%｜稀有 30%｜史詩 12%｜傳說 3%｜一次 2 張以上保底 1 張稀有
+            機率：普通 {pct(1 - rates.legendary - rates.epic - rates.rare)}｜稀有 {pct(rates.rare)}｜史詩 {pct(rates.epic)}｜傳說 {pct(rates.legendary)}｜一次 2 張以上保底 1 張稀有{difficulty !== 'normal' && '｜🔥 含困難專屬卡'}
           </span>
           {revealed.length > 0 && (
             <span className="gacha-counts">

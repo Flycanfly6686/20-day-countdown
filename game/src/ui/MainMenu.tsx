@@ -4,7 +4,7 @@ import { DIFFICULTIES, DIFFICULTY_ORDER, difficultyDef, type Difficulty } from '
 import { AudioSliders } from './AudioControl';
 import { useOpenHelp } from './Help';
 import { PixelSprite } from './PixelSprite';
-import { deleteSlot, isUnlocked, latestInProgress, listSlots, loadCleared, SLOT_COUNT, type SaveData } from './save';
+import { deleteSlot, isUnlocked, latestInProgress, listSlots, loadCleared, saveSlot, SLOT_COUNT, type RunState, type SaveData } from './save';
 import { AVATARS } from './sprites';
 
 const CAST = ['wang', 'shufu', 'fuli', 'ying_normal', 'bot_confident', 'yage', 'jing', 'yujia'];
@@ -90,6 +90,74 @@ export function MainMenu({ onNew, onLoad, onContinue, onAlbum }: MenuProps) {
         <AudioSliders />
 
         <div className="menu-foot">20 天版 v0.8｜進度會自動存檔</div>
+      </div>
+    </div>
+  );
+}
+
+/** 遊戲中手動存檔：把目前進度另存到任一格（目前這格本來就會自動存檔） */
+export function SaveDialog({ run, current, onClose }: { run: RunState; current: number | null; onClose: () => void }) {
+  const [slots, setSlots] = useState(listSlots);
+  const [confirm, setConfirm] = useState<number | null>(null);
+  const [saved, setSaved] = useState<number | null>(null);
+
+  function save(i: number) {
+    if (slots[i] && confirm !== i) {
+      setConfirm(i);
+      return;
+    }
+    const ok = saveSlot(i, run);
+    setConfirm(null);
+    setSaved(ok ? i : -1);
+    setSlots(listSlots());
+  }
+
+  return (
+    <div className="help-overlay save-overlay" onClick={onClose}>
+      <div className="window narrow" onClick={(e) => e.stopPropagation()}>
+        <div className="titlebar">
+          <span>📥 手動存檔</span>
+          <button type="button" className="btn tiny" onClick={onClose}>✕ 關閉</button>
+        </div>
+        <div className="panel">
+          <p className="dim">把現在的進度另存到一格。目前這格會一直自動存檔；存到別格的進度會固定下來，之後想重來可以從主畫面讀取。</p>
+          {saved !== null && (
+            <p className={`save-toast ${saved < 0 ? 'fail' : ''}`}>{saved < 0 ? '⚠ 存檔失敗（瀏覽器空間不足或禁止存取）' : `✅ 已存到存檔 ${saved + 1}`}</p>
+          )}
+          {Array.from({ length: SLOT_COUNT }, (_, i) => {
+            const s = slots[i];
+            const isCurrent = i === current;
+            return (
+              <div key={i} className={`slot ${s ? '' : 'empty'} ${isCurrent ? 'current' : ''}`}>
+                <button type="button" className="slot-main" disabled={isCurrent} onClick={() => save(i)}>
+                  <span className="slot-no">存檔 {i + 1}</span>
+                  {s ? (
+                    <span className="slot-info">
+                      <span>
+                        <b>
+                          <span className={`diff-tag diff-${s.run.difficulty ?? 'normal'}`}>
+                            {difficultyDef(s.run.difficulty).icon} {difficultyDef(s.run.difficulty).label}
+                          </span>{' '}
+                          {describe(s)}
+                        </b>
+                        <small>{isCurrent ? '目前這局・自動存檔中' : `精神 ${s.run.sanity}｜已交給小桓 ${s.run.given.length} 張｜${formatTime(s.updatedAt)}`}</small>
+                      </span>
+                    </span>
+                  ) : (
+                    <span className="slot-info dim">（空）點這裡存進來</span>
+                  )}
+                </button>
+                {confirm === i && (
+                  <div className="slot-confirm">
+                    這格已有存檔，要用現在的進度覆蓋嗎？
+                    <button type="button" className="btn tiny primary" onClick={() => save(i)}>覆蓋</button>
+                    <button type="button" className="btn tiny" onClick={() => setConfirm(null)}>取消</button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
