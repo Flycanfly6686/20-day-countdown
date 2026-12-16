@@ -1,0 +1,559 @@
+[
+  {
+    "id": "grind",
+    "name": "硬著頭皮做",
+    "cost": 1,
+    "type": "handle",
+    "rarity": "common",
+    "text": "處理 6。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 6
+      }
+    ],
+    "handoverValue": 3
+  },
+  {
+    "id": "seen_no_reply",
+    "name": "已讀不回",
+    "cost": 1,
+    "type": "dodge",
+    "rarity": "common",
+    "text": "獲得 5 推託。擺爛 +1。",
+    "effects": [
+      {
+        "type": "block",
+        "amount": 5
+      },
+      {
+        "type": "slider",
+        "amount": -1
+      }
+    ],
+    "handoverValue": 3
+  },
+  {
+    "id": "model_problem",
+    "name": "「這是模型的問題」",
+    "cost": 1,
+    "type": "blame",
+    "rarity": "common",
+    "text": "把目標這回合的行動甩給另一件工作。只剩一件時，直接擋掉。",
+    "effects": [
+      {
+        "type": "redirect"
+      }
+    ],
+    "handoverValue": 4
+  },
+  {
+    "id": "overtime",
+    "name": "加班",
+    "cost": 0,
+    "type": "handle",
+    "rarity": "common",
+    "text": "失去 3 精神，獲得 2 體力。責任感 +1。",
+    "effects": [
+      {
+        "type": "loseSanity",
+        "amount": 3
+      },
+      {
+        "type": "energy",
+        "amount": 2
+      },
+      {
+        "type": "slider",
+        "amount": 1
+      }
+    ],
+    "handoverValue": 4
+  },
+  {
+    "id": "slack_off",
+    "name": "摸魚",
+    "cost": 1,
+    "type": "dodge",
+    "rarity": "common",
+    "text": "回復 4 精神，獲得 2 推託。擺爛 +1。",
+    "effects": [
+      {
+        "type": "heal",
+        "amount": 4
+      },
+      {
+        "type": "block",
+        "amount": 2
+      },
+      {
+        "type": "slider",
+        "amount": -1
+      }
+    ],
+    "handoverValue": 4
+  },
+  {
+    "id": "copy_paste",
+    "name": "「Ctrl+C Ctrl+V」",
+    "cost": 1,
+    "type": "handle",
+    "rarity": "common",
+    "text": "處理 2，連續 3 次。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 2,
+        "times": 3
+      }
+    ],
+    "handoverValue": 4
+  },
+  {
+    "id": "handover_doc",
+    "name": "寫交接文件",
+    "cost": 2,
+    "type": "handle",
+    "rarity": "rare",
+    "text": "處理 8。交接進度 +3%。責任感 +1。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 8
+      },
+      {
+        "type": "handover",
+        "amount": 3
+      },
+      {
+        "type": "slider",
+        "amount": 1
+      }
+    ],
+    "handoverValue": 8
+  },
+  {
+    "id": "tune_prompt",
+    "name": "「這個 prompt 再調一下」",
+    "cost": 1,
+    "type": "handle",
+    "rarity": "rare",
+    "text": "處理 6，抽 1 張。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 6
+      },
+      {
+        "type": "draw",
+        "amount": 1
+      }
+    ],
+    "handoverValue": 6
+  },
+  {
+    "id": "ai_running",
+    "name": "「AI 還在跑」",
+    "cost": 1,
+    "type": "dodge",
+    "rarity": "rare",
+    "text": "獲得 6 推託，抽 1 張。",
+    "effects": [
+      {
+        "type": "block",
+        "amount": 6
+      },
+      {
+        "type": "draw",
+        "amount": 1
+      }
+    ],
+    "handoverValue": 6
+  },
+  {
+    "id": "boss_said",
+    "name": "「兆大郎說的」",
+    "cost": 1,
+    "type": "blame",
+    "rarity": "rare",
+    "text": "擋掉目標這回合的行動，獲得 5 推託。擺爛 +1。",
+    "effects": [
+      {
+        "type": "cancelIntent"
+      },
+      {
+        "type": "block",
+        "amount": 5
+      },
+      {
+        "type": "slider",
+        "amount": -1
+      }
+    ],
+    "handoverValue": 7
+  },
+  {
+    "id": "headphones",
+    "name": "耳機一戴",
+    "cost": 1,
+    "type": "mindset",
+    "rarity": "rare",
+    "text": "心法：每回合開始獲得 4 推託。",
+    "effects": [
+      {
+        "type": "power",
+        "power": "headphones"
+      }
+    ],
+    "handoverValue": 7
+  },
+  {
+    "id": "align_meeting",
+    "name": "開會對齊",
+    "cost": 1,
+    "type": "handle",
+    "rarity": "rare",
+    "text": "處理 6，目標截止時間 +2。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 6
+      },
+      {
+        "type": "delayDeadline",
+        "amount": 2
+      }
+    ],
+    "handoverValue": 6
+  },
+  {
+    "id": "bathroom_break",
+    "name": "帶薪上廁所",
+    "cost": 1,
+    "type": "dodge",
+    "rarity": "rare",
+    "text": "回復 3 精神，抽 1 張。擺爛 +1。",
+    "effects": [
+      {
+        "type": "heal",
+        "amount": 3
+      },
+      {
+        "type": "draw",
+        "amount": 1
+      },
+      {
+        "type": "slider",
+        "amount": -1
+      }
+    ],
+    "handoverValue": 6
+  },
+  {
+    "id": "afternoon_tea",
+    "name": "下午茶",
+    "cost": 1,
+    "type": "dodge",
+    "rarity": "rare",
+    "text": "回復 7 精神。（消耗）",
+    "effects": [
+      {
+        "type": "heal",
+        "amount": 7
+      }
+    ],
+    "handoverValue": 7,
+    "exhaust": true
+  },
+  {
+    "id": "clarify",
+    "name": "「先釐清需求」",
+    "cost": 1,
+    "type": "blame",
+    "rarity": "rare",
+    "text": "目標這回合施壓減半，抽 1 張。",
+    "effects": [
+      {
+        "type": "weaken"
+      },
+      {
+        "type": "draw",
+        "amount": 1
+      }
+    ],
+    "handoverValue": 6
+  },
+  {
+    "id": "ship_mvp",
+    "name": "「先上 MVP」",
+    "cost": 2,
+    "type": "handle",
+    "rarity": "epic",
+    "text": "對所有工作處理 8。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 8,
+        "target": "all"
+      }
+    ],
+    "handoverValue": 10
+  },
+  {
+    "id": "gpu_queue",
+    "name": "「等 GPU 排程」",
+    "cost": 2,
+    "type": "dodge",
+    "rarity": "epic",
+    "text": "獲得 10 推託。所有工作截止時間 +1。擺爛 +1。",
+    "effects": [
+      {
+        "type": "block",
+        "amount": 10
+      },
+      {
+        "type": "delayDeadline",
+        "amount": 1,
+        "target": "all"
+      },
+      {
+        "type": "slider",
+        "amount": -1
+      }
+    ],
+    "handoverValue": 10
+  },
+  {
+    "id": "all_nighter",
+    "name": "熬夜趕工",
+    "cost": 2,
+    "type": "handle",
+    "rarity": "epic",
+    "text": "處理 18，失去 3 精神。責任感 +2。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 18
+      },
+      {
+        "type": "loseSanity",
+        "amount": 3
+      },
+      {
+        "type": "slider",
+        "amount": 2
+      }
+    ],
+    "handoverValue": 10
+  },
+  {
+    "id": "leaving_anyway",
+    "name": "反正要走了",
+    "cost": 1,
+    "type": "mindset",
+    "rarity": "epic",
+    "text": "心法：每回合第一張推託牌費用 -1。",
+    "effects": [
+      {
+        "type": "power",
+        "power": "dodgeDiscount"
+      }
+    ],
+    "handoverValue": 9
+  },
+  {
+    "id": "deep_breath",
+    "name": "深呼吸",
+    "cost": 1,
+    "type": "dodge",
+    "rarity": "epic",
+    "text": "回復 5 精神，獲得 5 推託。",
+    "effects": [
+      {
+        "type": "heal",
+        "amount": 5
+      },
+      {
+        "type": "block",
+        "amount": 5
+      }
+    ],
+    "handoverValue": 9
+  },
+  {
+    "id": "flow_state",
+    "name": "進入心流",
+    "cost": 1,
+    "type": "handle",
+    "rarity": "epic",
+    "text": "處理 4。這回合每打過 1 張處理牌，再 +4。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 4,
+        "perHandle": 4
+      }
+    ],
+    "handoverValue": 10
+  },
+  {
+    "id": "batch_process",
+    "name": "批次處理",
+    "cost": 0,
+    "type": "handle",
+    "rarity": "epic",
+    "text": "手上的雜事全部處理掉；每張抽 1 張、回復 2 精神。（消耗）",
+    "effects": [
+      {
+        "type": "purgeChores",
+        "drawPer": 1,
+        "healPer": 2
+      }
+    ],
+    "handoverValue": 9,
+    "exhaust": true
+  },
+  {
+    "id": "tomorrow",
+    "name": "「明天再說」",
+    "cost": 1,
+    "type": "dodge",
+    "rarity": "epic",
+    "text": "獲得 4 推託。下回合體力 +1、多抽 1 張。擺爛 +1。",
+    "effects": [
+      {
+        "type": "block",
+        "amount": 4
+      },
+      {
+        "type": "nextTurn",
+        "energy": 1,
+        "draw": 1
+      },
+      {
+        "type": "slider",
+        "amount": -1
+      }
+    ],
+    "handoverValue": 9
+  },
+  {
+    "id": "on_time",
+    "name": "準時下班",
+    "cost": 2,
+    "type": "dodge",
+    "rarity": "legendary",
+    "text": "回復 12 精神，所有工作截止時間 +1。擺爛 +2。（消耗）",
+    "effects": [
+      {
+        "type": "heal",
+        "amount": 12
+      },
+      {
+        "type": "delayDeadline",
+        "amount": 1,
+        "target": "all"
+      },
+      {
+        "type": "slider",
+        "amount": -2
+      }
+    ],
+    "handoverValue": 15,
+    "exhaust": true
+  },
+  {
+    "id": "resign_draft",
+    "name": "離職信草稿",
+    "cost": 2,
+    "type": "mindset",
+    "rarity": "legendary",
+    "text": "心法：每回合體力 +1。",
+    "effects": [
+      {
+        "type": "power",
+        "power": "resignDraft"
+      }
+    ],
+    "handoverValue": 16
+  },
+  {
+    "id": "automation",
+    "name": "全自動化腳本",
+    "cost": 3,
+    "type": "handle",
+    "rarity": "legendary",
+    "text": "對所有工作處理 14。責任感 +2。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 14,
+        "target": "all"
+      },
+      {
+        "type": "slider",
+        "amount": 2
+      }
+    ],
+    "handoverValue": 15
+  },
+  {
+    "id": "meeting_notes",
+    "name": "會議記錄",
+    "cost": null,
+    "type": "chore",
+    "rarity": "chore",
+    "text": "無法打出。回合結束時還在手上：失去 2 精神。",
+    "effects": [],
+    "handoverValue": 4,
+    "endTurnInHand": [
+      {
+        "type": "loseSanity",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "id": "forwarded_ai_article",
+    "name": "王老大轉傳的 AI 文章",
+    "cost": null,
+    "type": "chore",
+    "rarity": "chore",
+    "text": "無法打出。回合結束時還在手上：失去 1 精神。",
+    "effects": [],
+    "handoverValue": 4,
+    "endTurnInHand": [
+      {
+        "type": "loseSanity",
+        "amount": 1
+      }
+    ]
+  },
+  {
+    "id": "hallucination",
+    "name": "幻覺輸出",
+    "cost": null,
+    "type": "chore",
+    "rarity": "chore",
+    "text": "小桓自帶。一本正經地胡說八道。無法打出。回合結束時還在手上：失去 2 穩定度。",
+    "effects": [],
+    "handoverValue": 0,
+    "endTurnInHand": [
+      {
+        "type": "loseSanity",
+        "amount": 2
+      }
+    ]
+  },
+  {
+    "id": "approval_form",
+    "name": "野格的簽核單",
+    "cost": 1,
+    "type": "chore",
+    "rarity": "chore",
+    "text": "花 1 體力處理掉。（消耗）",
+    "effects": [],
+    "handoverValue": 4,
+    "exhaust": true
+  }
+]

@@ -1,0 +1,147 @@
+/** 20 天版的日常畫面：選行程、茶水間、午休、碎紙機 */
+import type { ReactNode } from 'react';
+import { dayLabel, NODE_INFO, type NodeKind } from '../engine/calendar';
+import { getCard } from '../engine/combat';
+import { getEvent, type EventEffect } from '../engine/events';
+import { LUNCH_HEAL, MAX_SANITY, MIN_DECK } from '../engine/run';
+import { CardView } from './CardView';
+import { MonthGrid } from './Calendar';
+import { PixelSprite } from './PixelSprite';
+import type { RunState } from './save';
+import { AVATARS } from './sprites';
+
+export function Bar({ title }: { title: string }) {
+  return (
+    <div className="titlebar">
+      <span>{title}</span>
+      <span className="win-btns"><i /><i /><i /></span>
+    </div>
+  );
+}
+
+export function Speaker({ who, children }: { who: string; children: ReactNode }) {
+  return (
+    <div className="speaker">
+      <PixelSprite sprite={AVATARS[who]} scale={4} />
+      <div className="speaker-bubble">{children}</div>
+    </div>
+  );
+}
+
+/** 目前狀態一行 */
+export function StatusLine({ run, handover, version }: { run: RunState; handover: number; version: string }) {
+  return (
+    <div className="status-line">
+      <span>🧠 精神 <b>{run.sanity}</b>/{MAX_SANITY}</span>
+      <span>📦 交接 <b>{handover}%</b></span>
+      <span>🂠 牌組 <b>{run.deck.length}</b> 張</span>
+      <span>🤖 小桓 <b>{version}</b></span>
+    </div>
+  );
+}
+
+export function MapScreen({ run, handover, version, onPick }: { run: RunState; handover: number; version: string; onPick: (n: NodeKind) => void }) {
+  const options = run.calendar[run.day].options ?? [];
+  return (
+    <div className="window">
+      <Bar title={`📅 行事曆｜${dayLabel(run.day)}`} />
+      <div className="panel">
+        <div className="map-layout">
+          <MonthGrid day={run.day} calendar={run.calendar} history={run.history} />
+          <div className="map-side">
+            <StatusLine run={run} handover={handover} version={version} />
+            <h3>今天要做什麼？</h3>
+            <div className="node-list">
+              {options.map((o) => (
+                <button key={o} type="button" className={`node-card node-${o}`} onClick={() => onPick(o)}>
+                  <span className="node-icon">{NODE_INFO[o].icon}</span>
+                  <b>{NODE_INFO[o].title}</b>
+                  <small>{NODE_INFO[o].desc}</small>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function effectText(e: EventEffect): string {
+  if ('sanity' in e) return `精神 ${e.sanity > 0 ? '+' : ''}${e.sanity}`;
+  if ('slider' in e) return e.slider > 0 ? `責任 +${e.slider}` : `擺爛 ${e.slider}`;
+  if ('handover' in e) return `交接 +${e.handover}%`;
+  if ('addCard' in e) return `得到「${getCard(e.addCard).name}」`;
+  if ('pulls' in e) return `多抽 ${e.pulls} 張卡`;
+  return '打開碎紙機';
+}
+
+export function EventScreen({ run, onChoose, onDone }: { run: RunState; onChoose: (i: number) => void; onDone: () => void }) {
+  if (!run.eventId) return null;
+  const ev = getEvent(run.eventId);
+  const chosen = run.eventChoice !== undefined ? ev.choices[run.eventChoice] : null;
+  return (
+    <div className="window narrow">
+      <Bar title={`☕ 茶水間｜${ev.title}`} />
+      <div className="panel">
+        <Speaker who={ev.who}>{ev.line}</Speaker>
+        {!chosen ? (
+          <div className="event-choices">
+            {ev.choices.map((c, i) => (
+              <button key={i} type="button" className="btn big event-choice" onClick={() => onChoose(i)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <>
+            <p className="event-result">{chosen.result}</p>
+            <p className="dayoff-effect">結果：{chosen.effects.map(effectText).join('、')}</p>
+            <button type="button" className="btn primary" onClick={onDone}>
+              繼續 →
+            </button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function LunchScreen({ run, onEat, onShred }: { run: RunState; onEat: () => void; onShred: () => void }) {
+  return (
+    <div className="window narrow">
+      <Bar title="🍱 午休" />
+      <div className="panel">
+        <Speaker who="ying_normal">十二點整。這是一天之中，唯一屬於自己的一小時。</Speaker>
+        <div className="event-choices">
+          <button type="button" className="btn big event-choice" onClick={onEat}>
+            🍜 吃頓好的（精神 +{LUNCH_HEAL}，現在 {run.sanity}/{MAX_SANITY}）
+          </button>
+          <button type="button" className="btn big event-choice" disabled={run.deck.length <= MIN_DECK} onClick={onShred}>
+            🗑 去碎紙機（把一張牌永久丟掉）
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ShredScreen({ run, onShred }: { run: RunState; onShred: (index: number | null) => void }) {
+  const canShred = run.deck.length > MIN_DECK;
+  return (
+    <div className="window">
+      <Bar title="🗑 碎紙機" />
+      <div className="panel">
+        <Speaker who="ying_normal">選一張牌丟進碎紙機。雜事、或是不想再看到的牌都可以。{canShred ? '' : `（牌組至少要留 ${MIN_DECK} 張）`}</Speaker>
+        <button type="button" className="btn" onClick={() => onShred(null)}>
+          算了，不碎了 →
+        </button>
+        <div className="pool">
+          {run.deck.map((id, i) => (
+            <CardView key={i} card={getCard(id)} footer="🗑 碎掉這張" onClick={canShred ? () => onShred(i) : undefined} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

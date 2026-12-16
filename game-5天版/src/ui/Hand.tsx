@@ -1,0 +1,161 @@
+import { useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { effectiveCost, getCard, needsTarget } from '../engine/combat';
+import type { CardInstance, CombatState } from '../engine/types';
+import { CardView } from './CardView';
+
+const DRAG_THRESHOLD = 8;
+/** 往上拖超過手牌區這麼多 px 才算打出 */
+const PLAY_LINE = 60;
+
+export interface PlayRequest {
+  uid: number;
+  targetUid?: number;
+  /** 牌放開時的位置，用來播飛出去的動畫 */
+  from: DOMRect;
+}
+
+interface Props {
+  state: CombatState;
+  canPlay: (uid: number) => boolean;
+  onPlay: (req: PlayRequest) => void;
+  /** 點擊（沒有拖曳）時；回傳 true 表示已處理 */
+  onClickCard?: (uid: number) => void;
+  selected?: number | null;
+  /** 拖曳中、滑鼠下方的工作 uid（給工作卡高亮用） */
+  onHover?: (enemyUid: number | null) => void;
+}
+
+interface Drag {
+  uid: number;
+  startX: number;
+  startY: number;
+  x: number;
+  y: number;
+  moved: boolean;
+  targeted: boolean;
+  rect: DOMRect;
+}
+
+function enemyUnder(x: number, y: number): number | null {
+  const el = document.elementFromPoint(x, y)?.closest('[data-enemy-uid]');
+  return el ? Number(el.getAttribute('data-enemy-uid')) : null;
+}
+
+export function Hand({ state, canPlay, onPlay, onClickCard, selected, onHover }: Props) {
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const handRef = useRef<HTMLDivElement>(null);
+  const cards = state.hand;
+  const mid = (cards.length - 1) / 2;
+
+  function down(e: ReactPointerEvent, inst: CardInstance) {
+    if (e.button !== 0) return;
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture(e.pointerId);
+    const card = getCard(inst.cardId);
+    setDrag({
+      uid: inst.uid,
+      startX: e.clientX,
+      startY: e.clientY,
+      x: e.clientX,
+      y: e.clientY,
+      moved: false,
+      targeted: needsTarget(card) && state.enemies.length > 0,
+      rect: el.getBoundingClientRect(),
+    });
+  }
+
+  function move(e: ReactPointerEvent) {
+    if (!drag) return;
+    const moved = drag.moved || Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > DRAG_THRESHOLD;
+    if (moved && !canPlay(drag.uid)) return;
+    setDrag({ ...drag, x: e.clientX, y: e.clientY, moved });
+    if (moved && drag.targeted) onHover?.(enemyUnder(e.clientX, e.clientY));
+  }
+
+  function up(e: ReactPointerEvent) {
+    if (!drag) return;
+    const d = drag;
+    setDrag(null);
+    onHover?.(null);
+    if (!d.moved) {
+      onClickCard?.(d.uid);
+      return;
+    }
+    if (!canPlay(d.uid)) return;
+    const handTop = handRef.current?.getBoundingClientRect().top ?? window.innerHeight;
+    const from = new DOMRect(e.clientX - d.rect.width / 2, e.clientY - d.rect.height / 2, d.rect.width, d.rect.height);
+    if (d.targeted) {
+      const target = enemyUnder(e.clientX, e.clientY);
+      if (target !== null) onPlay({ uid: d.uid, targetUid: target, from });
+    } else if (e.clientY < handTop - PLAY_LINE) {
+      onPlay({ uid: d.uid, from });
+    }
+  }
+
+  return (
+    <div className="hand-area" ref={handRef}>
+      <div className="hand-fan">
+        {cards.map((inst, i) => {
+          const card = getCard(inst.cardId);
+          const offset = i - mid;
+          const dragging = drag?.uid === inst.uid && drag.moved;
+          const style: CSSProperties = dragging && !drag.targeted
+            ? {
+                transform: `translate(${drag.x - drag.startX}px, ${drag.y - drag.startY}px) rotate(0deg) scale(1.05)`,
+                zIndex: 100,
+                transition: 'none',
+              }
+            : {
+                transform: `translateY(${Math.abs(offset) * 6}px) rotate(${offset * 4}deg)`,
+                zIndex: dragging ? 100 : i,
+              };
+          return (
+            <div
+              key={inst.uid}
+              data-hand-uid={inst.uid}
+              className={`hand-slot ${dragging ? 'dragging' : ''} ${dragging && drag.targeted ? 'aiming' : ''}`}
+              style={style}
+              onPointerDown={(e) => down(e, inst)}
+              onPointerMove={move}
+              onPointerUp={up}
+              onPointerCancel={() => {
+                setDrag(null);
+                onHover?.(null);
+              }}
+            >
+              <div className="card-enter">
+                <CardView
+                  card={card}
+                  cost={effectiveCost(state, card)}
+                  disabled={!canPlay(inst.uid)}
+                  selected={selected === inst.uid}
+                />
+              </div>
+            </div>
+          );
+        })}
+        {cards.length === 0 && <div className="empty">手上沒牌</div>}
+      </div>
+
+      {drag?.moved && drag.targeted && (
+        <svg className="aim-arrow" width="100%" height="100%">
+          <defs>
+            <marker id="arrowhead" markerWidth="4" markerHeight="4" refX="2" refY="2" orient="auto">
+              <rect x="0" y="0" width="4" height="4" fill="#f2c230" />
+            </marker>
+          </defs>
+          <line
+            x1={drag.rect.left + drag.rect.width / 2}
+            y1={drag.rect.top + 20}
+            x2={drag.x}
+            y2={drag.y}
+            stroke="#f2c230"
+            strokeWidth="6"
+            strokeDasharray="10 6"
+            markerEnd="url(#arrowhead)"
+          />
+        </svg>
+      )}
+    </div>
+  );
+}

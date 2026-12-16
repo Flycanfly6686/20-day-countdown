@@ -1,0 +1,508 @@
+[
+  {
+    "id": "demo_slides",
+    "name": "Demo Day 前要的簡報",
+    "issuer": "wang",
+    "workload": 26,
+    "deadline": 4,
+    "deadlineDamage": 10,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 6
+      },
+      {
+        "type": "rush"
+      },
+      {
+        "type": "pressure",
+        "amount": 8
+      }
+    ],
+    "quotes": [
+      "Demo Day 我已經跟客戶說好了。",
+      "可以再快一點嗎？",
+      "這頁加一點 AI 的感覺。"
+    ]
+  },
+  {
+    "id": "client_message",
+    "name": "已讀的客戶訊息",
+    "issuer": "shufu",
+    "workload": 14,
+    "deadline": 3,
+    "deadlineDamage": 6,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 4
+      },
+      {
+        "type": "dump",
+        "cardId": "meeting_notes",
+        "count": 1
+      },
+      {
+        "type": "pressure",
+        "amount": 5
+      }
+    ],
+    "quotes": [
+      "客戶在等，你先回一下？",
+      "順便開個會對一下。",
+      "這個你應該很快吧？"
+    ]
+  },
+  {
+    "id": "ai_news",
+    "name": "王老大轉傳的 AI 新聞",
+    "issuer": "wang",
+    "workload": 12,
+    "deadline": 4,
+    "deadlineDamage": 6,
+    "intents": [
+      {
+        "type": "dump",
+        "cardId": "forwarded_ai_article",
+        "count": 1
+      },
+      {
+        "type": "pressure",
+        "amount": 4
+      }
+    ],
+    "quotes": [
+      "這篇你看一下，我們也來做。",
+      "人家都 AGI 了，我們呢？"
+    ]
+  },
+  {
+    "id": "legacy_system",
+    "name": "沒人要接的舊系統",
+    "issuer": "shufu",
+    "workload": 28,
+    "deadline": 4,
+    "deadlineDamage": 10,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 5
+      },
+      {
+        "type": "summon",
+        "enemyId": "hotfix_bug"
+      },
+      {
+        "type": "pressure",
+        "amount": 8
+      },
+      {
+        "type": "rush"
+      }
+    ],
+    "quotes": [
+      "反正你還在，這個順便。",
+      "文件？什麼文件？",
+      "上一個寫的人已經離職了。",
+      "今天下班前可以嗎？"
+    ]
+  },
+  {
+    "id": "hotfix_bug",
+    "name": "臨時 bug",
+    "issuer": "yujia",
+    "workload": 7,
+    "deadline": 2,
+    "deadlineDamage": 4,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 3
+      }
+    ],
+    "quotes": [
+      "欸你知道 prod 掛了嗎？"
+    ]
+  },
+  {
+    "id": "client_acceptance",
+    "name": "客戶驗收",
+    "issuer": "wang",
+    "workload": 32,
+    "deadline": 5,
+    "deadlineDamage": 12,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 6
+      },
+      {
+        "type": "summon",
+        "enemyId": "extra_request"
+      },
+      {
+        "type": "pressure",
+        "amount": 8
+      },
+      {
+        "type": "dump",
+        "cardId": "approval_form",
+        "count": 1
+      }
+    ],
+    "quotes": [
+      "今天客戶都在，別讓我丟臉。",
+      "客戶說順便加一下。",
+      "AI 不是很快嗎？",
+      "簽核單記得給野格。"
+    ]
+  },
+  {
+    "id": "extra_request",
+    "name": "客戶的追加需求",
+    "issuer": "wang",
+    "workload": 8,
+    "deadline": 3,
+    "deadlineDamage": 5,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 4
+      },
+      {
+        "type": "dump",
+        "cardId": "forwarded_ai_article",
+        "count": 1
+      }
+    ],
+    "quotes": [
+      "這個很小，順便做一下。",
+      "我轉一篇文章給你參考。"
+    ]
+  },
+  {
+    "id": "boss_wang",
+    "name": "王老大的慰留談話",
+    "issuer": "wang",
+    "workload": 48,
+    "deadline": 5,
+    "deadlineDamage": 10,
+    "intents": [
+      {
+        "type": "persuade",
+        "amount": 5,
+        "waver": 8
+      },
+      {
+        "type": "summon",
+        "enemyId": "stock_option"
+      },
+      {
+        "type": "persuade",
+        "amount": 6,
+        "waver": 10
+      },
+      {
+        "type": "dump",
+        "cardId": "forwarded_ai_article",
+        "count": 2
+      }
+    ],
+    "quotes": [
+      "公司快上市了，你現在走很可惜。",
+      "你有期權耶，再撐一下就財富自由。",
+      "我一直把你當自己人。",
+      "你看這篇，AI 時代最需要的就是你這種人。"
+    ]
+  },
+  {
+    "id": "stock_option",
+    "name": "畫給你的期權大餅",
+    "issuer": "wang",
+    "workload": 12,
+    "deadline": 3,
+    "deadlineDamage": 5,
+    "intents": [
+      {
+        "type": "persuade",
+        "amount": 3,
+        "waver": 4
+      },
+      {
+        "type": "rush"
+      }
+    ],
+    "quotes": [
+      "四年後兌現，大概。",
+      "上市就值很多錢，大概。"
+    ]
+  },
+  {
+    "id": "boss_shufu",
+    "name": "兆大郎的臨時大案子",
+    "issuer": "shufu",
+    "workload": 60,
+    "deadline": 4,
+    "deadlineDamage": 12,
+    "intents": [
+      {
+        "type": "rush"
+      },
+      {
+        "type": "summon",
+        "enemyId": "extra_request"
+      },
+      {
+        "type": "pressure",
+        "amount": 9
+      },
+      {
+        "type": "dump",
+        "cardId": "approval_form",
+        "count": 2
+      },
+      {
+        "type": "pressure",
+        "amount": 7
+      }
+    ],
+    "quotes": [
+      "老闆答應客戶了，你應該很快吧？",
+      "反正你還在，這個順便。",
+      "截止日是你離職前一天，剛好。",
+      "功勞我會幫你轉達給老闆的。",
+      "這個做完，我們再聊下一個。"
+    ]
+  },
+  {
+    "id": "boss_teach",
+    "name": "教會小桓",
+    "issuer": "bot_confident",
+    "workload": 56,
+    "deadline": 5,
+    "deadlineDamage": 10,
+    "intents": [
+      {
+        "type": "dump",
+        "cardId": "hallucination",
+        "count": 2
+      },
+      {
+        "type": "pressure",
+        "amount": 7
+      },
+      {
+        "type": "summon",
+        "enemyId": "hotfix_bug"
+      },
+      {
+        "type": "pressure",
+        "amount": 8
+      }
+    ],
+    "quotes": [
+      "我已完全理解您的系統。",
+      "我重寫了整個模組，現在它不能跑了。",
+      "根據我的分析，這個 bug 是一種 feature。",
+      "請問「正式環境」是可以刪的嗎？"
+    ]
+  },
+  {
+    "id": "gantt_chart",
+    "name": "福利札的甘特圖",
+    "issuer": "fuli",
+    "workload": 18,
+    "deadline": 3,
+    "deadlineDamage": 6,
+    "intents": [
+      {
+        "type": "rush"
+      },
+      {
+        "type": "pressure",
+        "amount": 5
+      },
+      {
+        "type": "dump",
+        "cardId": "meeting_notes",
+        "count": 1
+      }
+    ],
+    "quotes": [
+      "這條我幫你往前拉一點。",
+      "甘特圖不會說謊，會說謊的是工程師。",
+      "順便開個會對一下時程？"
+    ]
+  },
+  {
+    "id": "prd_v7",
+    "name": "改到第 7 版的 PRD",
+    "issuer": "fuli",
+    "workload": 22,
+    "deadline": 4,
+    "deadlineDamage": 8,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 4
+      },
+      {
+        "type": "summon",
+        "enemyId": "one_button"
+      },
+      {
+        "type": "pressure",
+        "amount": 6
+      }
+    ],
+    "quotes": [
+      "這版是最終版。",
+      "最終版_v2_真的最終.docx",
+      "我加了一點點小需求，你看一下。"
+    ]
+  },
+  {
+    "id": "one_button",
+    "name": "「就改一個按鈕」",
+    "issuer": "fuli",
+    "workload": 6,
+    "deadline": 2,
+    "deadlineDamage": 4,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 3
+      },
+      {
+        "type": "rush"
+      }
+    ],
+    "quotes": [
+      "這個很簡單吧？就改一個按鈕。",
+      "按鈕改完，順便把後端也改一下。"
+    ]
+  },
+  {
+    "id": "standup",
+    "name": "開了 40 分鐘的站立會議",
+    "issuer": "fuli",
+    "workload": 15,
+    "deadline": 3,
+    "deadlineDamage": 5,
+    "intents": [
+      {
+        "type": "dump",
+        "cardId": "meeting_notes",
+        "count": 2
+      },
+      {
+        "type": "pressure",
+        "amount": 4
+      }
+    ],
+    "quotes": [
+      "大家站著開，比較快。",
+      "那我們來看一下第 12 張投影片。"
+    ]
+  },
+  {
+    "id": "expense_flow",
+    "name": "野格的報帳流程",
+    "issuer": "yage",
+    "workload": 14,
+    "deadline": 4,
+    "deadlineDamage": 6,
+    "intents": [
+      {
+        "type": "dump",
+        "cardId": "approval_form",
+        "count": 1
+      },
+      {
+        "type": "pressure",
+        "amount": 3
+      },
+      {
+        "type": "pressure",
+        "amount": 4
+      }
+    ],
+    "quotes": [
+      "發票抬頭不對喔～退件。",
+      "要附會議記錄才能報喔。",
+      "你主管簽了嗎？那你主管的主管呢？"
+    ]
+  },
+  {
+    "id": "prod_alert",
+    "name": "半夜的 prod 警報",
+    "issuer": "yujia",
+    "workload": 20,
+    "deadline": 2,
+    "deadlineDamage": 9,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 7
+      },
+      {
+        "type": "pressure",
+        "amount": 5
+      }
+    ],
+    "quotes": [
+      "欸，你睡了嗎？應該沒有吧。",
+      "它又紅了。我什麼都沒碰，我發誓。"
+    ]
+  },
+  {
+    "id": "bot_refactor",
+    "name": "小桓重構過的程式碼",
+    "issuer": "bot_confident",
+    "workload": 18,
+    "deadline": 3,
+    "deadlineDamage": 6,
+    "intents": [
+      {
+        "type": "dump",
+        "cardId": "hallucination",
+        "count": 1
+      },
+      {
+        "type": "pressure",
+        "amount": 5
+      },
+      {
+        "type": "rush"
+      }
+    ],
+    "quotes": [
+      "我把 3000 行縮成 1 行了。它現在不能讀，但很優雅。",
+      "測試全部通過了。因為我把測試刪了。",
+      "請問這個 TODO 是給我的嗎？"
+    ]
+  },
+  {
+    "id": "bot_questions",
+    "name": "小桓的 47 個問題",
+    "issuer": "bot_confident",
+    "workload": 10,
+    "deadline": 3,
+    "deadlineDamage": 4,
+    "intents": [
+      {
+        "type": "pressure",
+        "amount": 3
+      },
+      {
+        "type": "dump",
+        "cardId": "hallucination",
+        "count": 1
+      }
+    ],
+    "quotes": [
+      "第 1 題：「資料庫」是什麼？",
+      "第 23 題：為什麼這裡要寫註解「不要動」？"
+    ]
+  }
+]
