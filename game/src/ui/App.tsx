@@ -158,6 +158,12 @@ function Game({ initial }: { initial?: RunState }) {
   const calendarBar = (
     <>
       <Calendar day={day} calendar={run.calendar} history={run.history} onMenu={toMenu} onSave={() => setSaving(true)} difficulty={run.difficulty} />
+      {run.notice && (
+        <div className="run-notice" role="status">
+          <span>{run.notice}</span>
+          <button type="button" className="btn tiny" onClick={() => update({ notice: undefined })} title="知道了">✕</button>
+        </div>
+      )}
       {saving && <SaveDialog run={run} current={slot} onClose={() => setSaving(false)} />}
     </>
   );

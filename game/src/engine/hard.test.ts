@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { xiaohuanStats } from '../brawl/brawl';
-import { applyUpgrades, brawlStatsOf, freshRun } from '../ui/flow';
+import { applyUpgrades, brawlStatsOf, endDay, freshRun } from '../ui/flow';
 import { isUnlocked, loadCleared, markCleared } from '../ui/save';
 import { allCards, createCombat, endTurn, getCard, getEnemyDef, playCard, pressureOf, UPGRADE_BONUS } from './combat';
 import { battleConfig, DIFFICULTIES, gachaPool, gachaPull } from './run';
@@ -65,6 +65,18 @@ describe('難度', () => {
     expect(hell.bossHpMult).toBe(1.5);
     expect(brawlStatsOf(freshRun(1, 'hard')).bossHpMult).toBe(1.25);
     expect(brawlStatsOf(freshRun(1)).bossHpMult).toBe(1);
+  });
+
+  it('地獄：週末塞一張雜事進牌組，並跳出通知；隔天結束後通知消失', () => {
+    const hell = { ...freshRun(1, 'hell'), day: 4, node: 'boss' as const };
+    const after = endDay(hell);
+    expect(after.deck.length).toBe(hell.deck.length + 1);
+    expect(getCard(after.deck[after.deck.length - 1]).type).toBe('chore');
+    expect(after.notice).toContain('福利札');
+    expect(endDay({ ...after, day: 5, node: 'lunch', phase: 'lunch' }).notice).toBeUndefined();
+    const normal = endDay({ ...freshRun(1), day: 4, node: 'boss' as const });
+    expect(normal.notice).toBeUndefined();
+    expect(normal.deck.length).toBe(freshRun(1).deck.length);
   });
 
   it('困難專屬卡只在困難以上的抽卡池；戰鬥中變出來的牌永遠不會抽到', () => {

@@ -17,7 +17,7 @@ import {
   type BattleKind,
   type NodeKind,
 } from '../engine/calendar';
-import { allCards, createCombat } from '../engine/combat';
+import { allCards, createCombat, getCard } from '../engine/combat';
 import { getEvent, pickEvent } from '../engine/events';
 import {
   CHORE_DUMP_SLIDER,
@@ -173,12 +173,13 @@ export function startBattle(r: RunState): RunState {
 export function endDay(r: RunState): RunState {
   const history = [...r.history];
   if (r.node) history[r.day] = r.node;
-  const next: RunState = { ...r, history, battle: null, picked: [], pulls: [], revealed: [], eventId: undefined, eventChoice: undefined };
+  const next: RunState = { ...r, history, battle: null, picked: [], pulls: [], revealed: [], eventId: undefined, eventChoice: undefined, notice: undefined };
   const tomorrow = r.day + 1;
   if (isFriday(r.day) && tomorrow < TOTAL_DAYS) {
     const extra = weekendChores(difficultyDef(r.difficulty).weeklyChores);
+    const notice = extra.length > 0 ? `📎 福利札週日晚上傳訊息：「下週一要的喔～」${extra.map((id) => `「${getCard(id).name}」`).join('')}塞進了你的牌組。` : undefined;
     return story(
-      { ...next, deck: [...next.deck, ...extra], sanity: Math.min(MAX_SANITY, next.sanity + WEEKEND_HEAL) },
+      { ...next, deck: [...next.deck, ...extra], sanity: Math.min(MAX_SANITY, next.sanity + WEEKEND_HEAL), notice },
       WEEKEND_SCENES[weekOf(r.day)],
       { kind: 'start', day: tomorrow },
     );

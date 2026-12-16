@@ -41,6 +41,8 @@ export interface RunState {
   phase: Phase;
   /** 難度（舊存檔沒有 = 普通） */
   difficulty?: Difficulty;
+  /** 月曆列下方的通知（例如地獄模式週末塞進來的雜事），過完當天或手動關掉就消失 */
+  notice?: string;
   /** 第幾天（0～19） */
   day: number;
   /** 整個月曆（開局時決定） */
