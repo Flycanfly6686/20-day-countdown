@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { canPlay, deadlineAfterTurn, endTurn, forecastEndTurn, getCard, needsTarget, playCard } from '../engine/combat';
 import type { CombatState } from '../engine/types';
+import { BG_H, BG_W, bgRects, type BgId, type Light } from './backgrounds';
 import { play as sfx } from './audio';
 import { Flights, Popups, useFlights, useHitEffects } from './effects';
 import { EnemyView } from './EnemyView';
@@ -11,6 +12,8 @@ import { AVATARS } from './sprites';
 interface Props {
   title: string;
   state: CombatState;
+  /** 戰鬥背景（辦公室場景，淡淡地墊在工作後面） */
+  bg?: { id: BgId; light: Light };
   onChange: (s: CombatState) => void;
   onFinish: (s: CombatState) => void;
 }
@@ -149,10 +152,16 @@ export function LogPanel({ log }: { log: string[] }) {
   );
 }
 
-export function CombatView({ title, state, onChange, onFinish }: Props) {
+export function CombatView({ title, state, bg, onChange, onFinish }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [hoverEnemy, setHoverEnemy] = useState<number | null>(null);
-  const { popups, shaking } = useHitEffects(state);
+  const { popups, shaking, ghosts } = useHitEffects(state);
+  // 桌上的工作＋剛處理完的殘影（插回原本的位置，避免其他工作瞬間跳位）
+  const desk: { enemy: CombatState['enemies'][number]; ghost?: (typeof ghosts)[number] }[] = state.enemies.map((enemy) => ({ enemy }));
+  for (const g of [...ghosts].sort((a, b) => a.index - b.index)) {
+    if (desk.some((d) => d.enemy.uid === g.enemy.uid)) continue;
+    desk.splice(Math.min(g.index, desk.length), 0, { enemy: g.enemy, ghost: g });
+  }
   const { flights, launch } = useFlights();
   const finished = state.status !== 'playing';
 
@@ -227,8 +236,18 @@ export function CombatView({ title, state, onChange, onFinish }: Props) {
         <span>第 {state.turn} 回合</span>
       </div>
 
-      <div className="enemies">
-        {state.enemies.map((e) => (
+      <div className={`enemies ${bg ? 'has-bg' : ''}`}>
+        {bg && (
+          <svg className="combat-bg" viewBox={`0 0 ${BG_W} ${BG_H}`} preserveAspectRatio="xMidYMid slice" shapeRendering="crispEdges" aria-hidden="true">
+            {bgRects(bg.id, bg.light).map((r, i) => (
+              <rect key={i} x={r.x} y={r.y} width={r.w} height={r.h} fill={r.c} />
+            ))}
+          </svg>
+        )}
+        {desk.map(({ enemy: e, ghost }) =>
+          ghost ? (
+            <EnemyView key={`ghost-${e.uid}`} state={ghost.state} enemy={e} highlight={false} popups={popups} done />
+          ) : (
           <EnemyView
             key={e.uid}
             state={state}
@@ -238,8 +257,9 @@ export function CombatView({ title, state, onChange, onFinish }: Props) {
             popups={popups}
             onClick={selected !== null ? () => play({ uid: selected, targetUid: e.uid, from: cardRect(selected) }) : undefined}
           />
-        ))}
-        {state.enemies.length === 0 && <div className="empty big">桌上清空了 ✨</div>}
+          ),
+        )}
+        {desk.length === 0 && <div className="empty big">桌上清空了 ✨</div>}
       </div>
 
       <div className="midbar">

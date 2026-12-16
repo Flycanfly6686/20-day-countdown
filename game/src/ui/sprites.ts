@@ -27,6 +27,8 @@ export const PALETTE: Record<string, string> = {
   D: '#24407a', // 當機藍
 };
 
+import { expressionAvatars } from './expressions';
+
 export type Sprite = string[];
 
 const E = '................';
@@ -243,6 +245,9 @@ export const AVATARS: Record<string, Sprite> = {
     '.nnnnnnnnnnnnnn.',
   ],
 };
+
+// 生氣／得意／驚訝：從上面的頭像用程式產生（wang_angry、wang_smug、wang_shock…）
+Object.assign(AVATARS, expressionAvatars(AVATARS));
 
 export const CHARACTER_NAMES: Record<string, string> = {
   wang: '王老大',

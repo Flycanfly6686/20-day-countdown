@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { getCard } from '../engine/combat';
-import type { CombatState } from '../engine/types';
+import type { CombatState, EnemyState } from '../engine/types';
 import { CardView } from './CardView';
 
 export interface Popup {
@@ -13,16 +13,40 @@ export interface Popup {
 
 let popupId = 1;
 
+/** 剛處理完的工作：留一個殘影蓋「DONE」章，再消失 */
+export interface Ghost {
+  enemy: EnemyState;
+  /** 消失前在桌上的位置 */
+  index: number;
+  /** 消失前的戰鬥狀態（畫殘影用） */
+  state: CombatState;
+}
+
+export const GHOST_MS = 750;
+
 /** 比較前後狀態，產生跳數字與抖動效果 */
 export function useHitEffects(state: CombatState) {
   const prev = useRef<CombatState | null>(null);
   const [popups, setPopups] = useState<Popup[]>([]);
   const [shaking, setShaking] = useState<Set<number | 'actor'>>(new Set());
+  const [ghosts, setGhosts] = useState<Ghost[]>([]);
 
   useEffect(() => {
     const before = prev.current;
     prev.current = state;
     if (!before) return;
+
+    // 這一步處理完（從桌上消失）的工作
+    if (state.turn === before.turn || state.status !== 'playing') {
+      const gone: Ghost[] = before.enemies
+        .map((enemy, index) => ({ enemy, index, state: before }))
+        .filter((g) => !state.enemies.some((x) => x.uid === g.enemy.uid));
+      if (gone.length > 0) {
+        setGhosts((gs) => [...gs, ...gone]);
+        const uids = new Set(gone.map((g) => g.enemy.uid));
+        setTimeout(() => setGhosts((gs) => gs.filter((g) => !uids.has(g.enemy.uid))), GHOST_MS);
+      }
+    }
 
     const fresh: Popup[] = [];
     for (const e of before.enemies) {
@@ -49,7 +73,7 @@ export function useHitEffects(state: CombatState) {
     };
   }, [state]);
 
-  return { popups, shaking };
+  return { popups, shaking, ghosts };
 }
 
 export function Popups({ popups, on }: { popups: Popup[]; on: number | 'actor' }) {

@@ -25,6 +25,7 @@ import { MEMORIES } from '../story/memories';
 import { epilogueScene, SCENES } from '../story/scenes';
 import { memoriesIn, type Scene } from '../story/story';
 import { Album } from './Album';
+import type { BgId, Light } from './backgrounds';
 import { BrawlView } from './BrawlView';
 import { Calendar } from './Calendar';
 import { CardView } from './CardView';
@@ -76,6 +77,13 @@ export function App({ initial }: { initial?: RunState } = {}) {
 }
 
 /** 這個進度該放哪首背景音樂 */
+/** 戰鬥背景：例行公事在座位區、臨時需求在會議室、週五 Boss 在那個人的地盤 */
+function battleBg(node: RunState['node'], week: number): { id: BgId; light: Light } {
+  if (node === 'urgent') return { id: 'meeting', light: 'day' };
+  if (node === 'boss') return [{ id: 'boss', light: 'evening' } as const, { id: 'meeting', light: 'evening' } as const, { id: 'desk', light: 'evening' } as const][week] ?? { id: 'boss', light: 'evening' };
+  return { id: 'desk', light: 'day' };
+}
+
 function musicFor(r: RunState): Track {
   switch (r.phase) {
     case 'story': {
@@ -256,6 +264,7 @@ function Game({ initial }: { initial?: RunState }) {
           key={`${slot}-${day}`}
           title={`${dayLabel(day)}｜${kindTitle}`}
           state={run.battle}
+          bg={battleBg(run.node, weekOf(day))}
           onChange={(s) => update({ battle: s })}
           onFinish={(s) => go((r) => afterBattle(r, s))}
         />

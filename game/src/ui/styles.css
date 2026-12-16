@@ -2777,3 +2777,73 @@ h1, h2, h3, h4,
 }
 .run-notice span { flex: 1; min-width: 0; }
 @keyframes notice-in { from { transform: translateY(-6px); opacity: 0; } }
+
+/* ---------- 戰鬥背景、打擊感 ---------- */
+.enemies.has-bg {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.combat-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  opacity: 0.38;
+  filter: saturate(0.7);
+  pointer-events: none;
+}
+.enemies.has-bg .empty {
+  background: rgba(255, 255, 255, 0.75);
+  padding: 6px 14px;
+  align-self: center;
+}
+
+/* 被處理到：閃白 */
+.ticket.shake::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  pointer-events: none;
+  animation: hit-flash 0.28s ease-out forwards;
+  z-index: 5;
+}
+@keyframes hit-flash {
+  0% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+
+/* 處理完：蓋 DONE 章，然後淡出 */
+.ticket.done {
+  pointer-events: none;
+  animation: ticket-done 0.75s ease-in forwards;
+}
+.ticket.done::after {
+  content: 'DONE';
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 6;
+  padding: 2px 12px;
+  border: 4px solid #c8402f;
+  color: #c8402f;
+  background: rgba(255, 255, 255, 0.6);
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  animation: done-stamp 0.22s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+  transform: translate(-50%, -50%) rotate(-12deg);
+}
+@keyframes done-stamp {
+  0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.4); opacity: 0; }
+  100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; }
+}
+@keyframes ticket-done {
+  0%, 55% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ticket.done, .ticket.done::after, .ticket.shake::after { animation-duration: 0.01s; }
+}

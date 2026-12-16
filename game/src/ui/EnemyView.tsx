@@ -2,6 +2,7 @@ import { deadlineAfterTurn, describeIntent, getEnemyDef, getIntent, sanityLabel 
 import type { CombatState, EnemyState, Intent } from '../engine/types';
 import { Popups, type Popup } from './effects';
 import { PixelSprite } from './PixelSprite';
+import { issuerFace } from './expressions';
 import { AVATARS, CHARACTER_NAMES } from './sprites';
 
 const INTENT_ICON: Record<Intent['type'], string> = {
@@ -28,10 +29,12 @@ interface Props {
   shaking?: boolean;
   popups: Popup[];
   onClick?: () => void;
+  /** 已處理完的殘影：蓋 DONE 章 */
+  done?: boolean;
 }
 
 /** 一件工作事項：像一張工單，標上丟工作的人 */
-export function EnemyView({ state, enemy, highlight, forced, shaking, popups, onClick }: Props) {
+export function EnemyView({ state, enemy, highlight, forced, shaking, popups, onClick, done }: Props) {
   const def = getEnemyDef(enemy.defId);
   const issuer = def.issuer;
   const quote = def.quotes?.[enemy.intentIndex % def.quotes.length];
@@ -45,17 +48,20 @@ export function EnemyView({ state, enemy, highlight, forced, shaking, popups, on
   const level = after <= 0 ? 'alarm' : after === 1 ? 'warn' : 'ok';
   const burn = enemy.deadline - Math.max(0, after);
   const pips = Math.max(enemy.maxDeadline, enemy.deadline);
+  // 丟工作的人的表情：被處理到會嚇一跳，平常看這回合要幹嘛
+  const mood = shaking || done ? 'shock' : enemy.cancelled ? undefined : issuerFace(intent.type);
+  const face = issuer && mood && AVATARS[`${issuer}_${mood}`] ? AVATARS[`${issuer}_${mood}`] : issuer ? AVATARS[issuer] : undefined;
 
   return (
     <div
-      className={`ticket ${highlight ? 'highlight' : ''} ${forced ? 'forced' : ''} ${shaking ? 'shake' : level === 'alarm' ? 'alarm' : ''} ${level === 'warn' ? 'warn' : ''} ${onClick ? 'clickable' : ''}`}
+      className={`ticket ${highlight ? 'highlight' : ''} ${forced ? 'forced' : ''} ${shaking ? 'shake' : level === 'alarm' ? 'alarm' : ''} ${level === 'warn' ? 'warn' : ''} ${onClick ? 'clickable' : ''} ${done ? 'done' : ''}`}
       data-enemy-uid={enemy.uid}
       onClick={onClick}
     >
       <div className="ticket-head">
         {issuer && (
           <div className="issuer">
-            <PixelSprite sprite={AVATARS[issuer]} scale={3} />
+            <PixelSprite sprite={face!} scale={3} />
             <span>{CHARACTER_NAMES[issuer]}</span>
           </div>
         )}

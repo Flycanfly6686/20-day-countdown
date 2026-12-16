@@ -45,12 +45,12 @@ export const CHARS: Record<CharId, CharDef> = {
     faces: { confident: 'bot_confident', thinking: 'bot_thinking', hallucinating: 'bot_hallucinating', crashed: 'bot_crashed' },
     defaultFace: 'confident',
   },
-  wang: { name: '王老大', faces: { normal: 'wang' }, defaultFace: 'normal' },
-  shufu: { name: '兆大郎', faces: { normal: 'shufu' }, defaultFace: 'normal' },
-  yage: { name: '野格', faces: { normal: 'yage' }, defaultFace: 'normal' },
-  jing: { name: '菁姐', faces: { normal: 'jing' }, defaultFace: 'normal' },
-  yujia: { name: '昱甲', faces: { normal: 'yujia' }, defaultFace: 'normal' },
-  fuli: { name: '福利札', faces: { normal: 'fuli' }, defaultFace: 'normal' },
+  wang: { name: '王老大', faces: { normal: 'wang', angry: 'wang_angry', smug: 'wang_smug', shock: 'wang_shock' }, defaultFace: 'normal' },
+  shufu: { name: '兆大郎', faces: { normal: 'shufu', angry: 'shufu_angry', smug: 'shufu_smug', shock: 'shufu_shock' }, defaultFace: 'normal' },
+  yage: { name: '野格', faces: { normal: 'yage', angry: 'yage_angry', smug: 'yage_smug', shock: 'yage_shock' }, defaultFace: 'normal' },
+  jing: { name: '菁姐', faces: { normal: 'jing', angry: 'jing_angry', smug: 'jing_smug', shock: 'jing_shock' }, defaultFace: 'normal' },
+  yujia: { name: '昱甲', faces: { normal: 'yujia', angry: 'yujia_angry', smug: 'yujia_smug', shock: 'yujia_shock' }, defaultFace: 'normal' },
+  fuli: { name: '福利札', faces: { normal: 'fuli', angry: 'fuli_angry', smug: 'fuli_smug', shock: 'fuli_shock' }, defaultFace: 'normal' },
 };
 
 export function avatarKey(id: CharId, face?: string): string {
