@@ -2974,3 +2974,13 @@ h1, h2, h3, h4,
   .midbar { flex-wrap: nowrap; }
 }
 .brawl-version { white-space: nowrap; }
+/* 主畫面的角色排：手機上縮小，不要撐出橫向捲軸 */
+@media (max-width: 700px) {
+  .cast { gap: 6px; max-width: 100%; }
+  .cast-member svg { width: 32px; height: 32px; }
+  .cast-member.hero svg { width: 52px; height: 52px; }
+  .menu { gap: 16px; }
+  .logo { padding: 14px 16px 12px; }
+  .logo-title { font-size: clamp(30px, 10vw, 56px); white-space: nowrap; }
+  .logo-num { padding: 0 6px; }
+}

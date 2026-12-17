@@ -3,9 +3,196 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#3d8a88" />
     <title>離職倒數 20 天</title>
+    <!-- 讀取畫面：遊戲程式下載完之前就先顯示，所以樣式和程式都直接寫在這裡 -->
+    <style>
+      #boot {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: #3d8a88;
+        background-image: repeating-linear-gradient(45deg, rgba(0, 0, 0, 0.05) 0 4px, transparent 4px 8px);
+        font-family: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', sans-serif;
+        color: #1d1d26;
+        transition: opacity 0.3s;
+      }
+      #boot.done { opacity: 0; pointer-events: none; }
+      .boot-card {
+        width: min(340px, 86vw);
+        padding: 18px 20px 16px;
+        background: #f4f1e8;
+        box-shadow: 0 0 0 4px #1d1d26, 8px 8px 0 4px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+      .boot-title { margin: 0; font-size: 20px; font-weight: 900; letter-spacing: 2px; }
+      .boot-title b { color: #fff; background: #d9776b; padding: 0 6px; margin: 0 2px; }
+      .boot-scene { position: relative; width: 220px; height: 96px; }
+      .boot-bot { position: absolute; right: 14px; bottom: 0; width: 80px; height: 80px; animation: boot-bob 0.8s steps(2) infinite; }
+      .boot-lids { opacity: 0; animation: boot-blink 3.2s steps(1) infinite; }
+      .boot-doc {
+        position: absolute;
+        left: 0;
+        bottom: 44px;
+        width: 14px;
+        height: 18px;
+        background: #fff;
+        box-shadow: 0 0 0 2px #1d1d26;
+        background-image: linear-gradient(#5d6470 0 0), linear-gradient(#5d6470 0 0), linear-gradient(#5d6470 0 0);
+        background-size: 8px 2px;
+        background-repeat: no-repeat;
+        background-position: 3px 4px, 3px 8px, 3px 12px;
+        opacity: 0;
+        animation: boot-fly 1.8s steps(12) infinite;
+      }
+      .boot-doc:nth-child(2) { animation-delay: 0.6s; }
+      .boot-doc:nth-child(3) { animation-delay: 1.2s; }
+      .boot-bar {
+        position: relative;
+        width: 100%;
+        height: 22px;
+        background: #d8d4c6;
+        box-shadow: 0 0 0 3px #1d1d26;
+      }
+      .boot-fill {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0;
+        background: repeating-linear-gradient(90deg, #8fd3a8 0 8px, #6fbf8c 8px 10px);
+      }
+      .boot-pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; font-weight: bold; text-shadow: 1px 1px 0 #fff; }
+      .boot-tip { margin: 0; min-height: 2.8em; font-size: 13px; line-height: 1.4; text-align: center; color: #555; }
+      .boot-error { color: #c8402f; font-weight: bold; }
+      @keyframes boot-bob { 50% { transform: translateY(-4px); } }
+      @keyframes boot-blink { 0%, 92% { opacity: 0; } 94%, 98% { opacity: 1; } }
+      @keyframes boot-fly {
+        0% { opacity: 0; transform: translate(0, 0) rotate(0); }
+        10% { opacity: 1; }
+        50% { transform: translate(80px, -26px) rotate(90deg); }
+        85% { opacity: 1; }
+        100% { opacity: 0; transform: translate(150px, 0) rotate(180deg) scale(0.4); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .boot-bot, .boot-lids, .boot-doc { animation: none; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot" role="status" aria-live="polite">
+      <div class="boot-card">
+        <p class="boot-title">離職倒數<b>20</b>天</p>
+        <div class="boot-scene" aria-hidden="true">
+          <i class="boot-doc"></i><i class="boot-doc"></i><i class="boot-doc"></i>
+          <svg class="boot-bot" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="1" width="12" height="1" fill="#1d1d26"/><rect x="2" y="2" width="1" height="1" fill="#1d1d26"/><rect x="3" y="2" width="10" height="1" fill="#9cc3ef"/><rect x="13" y="2" width="1" height="1" fill="#1d1d26"/><rect x="2" y="3" width="1" height="1" fill="#1d1d26"/><rect x="3" y="3" width="10" height="1" fill="#9cc3ef"/><rect x="13" y="3" width="1" height="1" fill="#1d1d26"/><rect x="2" y="4" width="1" height="1" fill="#1d1d26"/><rect x="3" y="4" width="2" height="1" fill="#9cc3ef"/><rect x="5" y="4" width="2" height="1" fill="#1d1d26"/><rect x="7" y="4" width="2" height="1" fill="#9cc3ef"/><rect x="9" y="4" width="2" height="1" fill="#1d1d26"/><rect x="11" y="4" width="2" height="1" fill="#9cc3ef"/><rect x="13" y="4" width="1" height="1" fill="#1d1d26"/><rect x="2" y="5" width="1" height="1" fill="#1d1d26"/><rect x="3" y="5" width="2" height="1" fill="#9cc3ef"/><rect x="5" y="5" width="2" height="1" fill="#1d1d26"/><rect x="7" y="5" width="2" height="1" fill="#9cc3ef"/><rect x="9" y="5" width="2" height="1" fill="#1d1d26"/><rect x="11" y="5" width="2" height="1" fill="#9cc3ef"/><rect x="13" y="5" width="1" height="1" fill="#1d1d26"/><rect x="2" y="6" width="1" height="1" fill="#1d1d26"/><rect x="3" y="6" width="10" height="1" fill="#9cc3ef"/><rect x="13" y="6" width="1" height="1" fill="#1d1d26"/><rect x="2" y="7" width="1" height="1" fill="#1d1d26"/><rect x="3" y="7" width="2" height="1" fill="#9cc3ef"/><rect x="5" y="7" width="1" height="1" fill="#1d1d26"/><rect x="6" y="7" width="4" height="1" fill="#9cc3ef"/><rect x="10" y="7" width="1" height="1" fill="#1d1d26"/><rect x="11" y="7" width="2" height="1" fill="#9cc3ef"/><rect x="13" y="7" width="1" height="1" fill="#1d1d26"/><rect x="2" y="8" width="1" height="1" fill="#1d1d26"/><rect x="3" y="8" width="3" height="1" fill="#9cc3ef"/><rect x="6" y="8" width="4" height="1" fill="#1d1d26"/><rect x="10" y="8" width="3" height="1" fill="#9cc3ef"/><rect x="13" y="8" width="1" height="1" fill="#1d1d26"/><rect x="2" y="9" width="12" height="1" fill="#1d1d26"/><rect x="6" y="10" width="4" height="1" fill="#1d1d26"/><rect x="6" y="11" width="1" height="1" fill="#1d1d26"/><rect x="7" y="11" width="2" height="1" fill="#a3abb7"/><rect x="9" y="11" width="1" height="1" fill="#1d1d26"/><rect x="4" y="12" width="8" height="1" fill="#1d1d26"/><rect x="3" y="13" width="1" height="1" fill="#1d1d26"/><rect x="4" y="13" width="8" height="1" fill="#a3abb7"/><rect x="12" y="13" width="1" height="1" fill="#1d1d26"/><rect x="3" y="14" width="1" height="1" fill="#1d1d26"/><rect x="4" y="14" width="8" height="1" fill="#a3abb7"/><rect x="12" y="14" width="1" height="1" fill="#1d1d26"/><rect x="3" y="15" width="10" height="1" fill="#1d1d26"/>
+            <g class="boot-lids"><rect x="5" y="4" width="2" height="1" fill="#9cc3ef"/><rect x="9" y="4" width="2" height="1" fill="#9cc3ef"/></g>
+          </svg>
+        </div>
+        <div class="boot-bar"><div class="boot-fill" id="boot-fill"></div><span class="boot-pct" id="boot-pct">0%</span></div>
+        <p class="boot-tip" id="boot-tip">交接資料下載中……</p>
+      </div>
+    </div>
+    <script>
+      // 讀取進度：依實際載入的檔案推進（樣式表、遊戲程式、像素字型、畫面），每一段之間平滑前進
+      (function () {
+        var boot = document.getElementById('boot');
+        var fill = document.getElementById('boot-fill');
+        var pct = document.getElementById('boot-pct');
+        var tip = document.getElementById('boot-tip');
+        var W = { css: 0.06, js: 0.34, font: 0.55, app: 0.05 };
+        var done = {};
+        var start = performance.now();
+        var shown = 0;
+        var finished = false;
+        var tips = [
+          '交接資料下載中……',
+          '小桓 v0.3 正在假裝理解您的系統……',
+          '福利札正在把這個進度條排進甘特圖……',
+          '王老大說：這個很快啦，不用補人。',
+          '野格：下載也要跑個流程喔～',
+          '正在把三年的工作塞進一個壓縮檔……',
+        ];
+        var tipAt = 0;
+        function mark(k) {
+          if (done[k]) return;
+          done[k] = true;
+          // 全部載完：讓進度條跑一下再收起來（不靠畫面更新，分頁在背景也會收）
+          for (var key in W) if (!done[key]) return;
+          setTimeout(function () { if (!finished) finish(); }, 350);
+        }
+        function frame(now) {
+          if (finished) return;
+          var got = 0, pending = 0;
+          for (var k in W) (done[k] ? (got += W[k]) : (pending += W[k]));
+          // 還沒到的部分慢慢逼近 85%，真的載完才補滿
+          var t = (now - start) / 1000;
+          var target = got + pending * 0.85 * (1 - Math.exp(-t / 4));
+          shown = Math.max(shown, shown + (target - shown) * 0.12);
+          var p = Math.min(100, Math.round(shown * 100));
+          fill.style.width = p + '%';
+          pct.textContent = p + '%';
+          if (now - tipAt > 2200 && !tip.classList.contains('boot-error')) {
+            tipAt = now;
+            tip.textContent = tips[Math.floor(t / 2.2) % tips.length];
+          }
+          if (pending === 0 && shown > 0.995) return finish();
+          requestAnimationFrame(frame);
+        }
+        function finish() {
+          finished = true;
+          fill.style.width = '100%';
+          pct.textContent = '100%';
+          // 很快就載完（例如有快取）就直接消失，不要閃一下動畫
+          setTimeout(function () {
+            boot.classList.add('done');
+            setTimeout(function () { boot.remove(); }, 400);
+          }, performance.now() - start < 400 ? 0 : 250);
+        }
+        // 檔案載完的時間點
+        try {
+          new PerformanceObserver(function (list) {
+            list.getEntries().forEach(function (e) {
+              if (/\.css(\?|$)/.test(e.name)) mark('css');
+              if (/\.woff2?(\?|$)/.test(e.name)) mark('font');
+            });
+          }).observe({ type: 'resource', buffered: true });
+        } catch (err) {
+          mark('css');
+        }
+        // 遊戲程式跑起來、畫面畫好時，由 main.tsx 呼叫
+        window.__boot = {
+          js: function () { mark('js'); },
+          ready: function () {
+            if (done.app) return;
+            mark('app');
+            mark('css');
+            // 等字型（最多 8 秒；字型壞掉就用系統字型照玩）
+            var fontDone = function () { mark('font'); };
+            if (document.fonts && document.fonts.load) {
+              document.fonts.load('16px "Cubic 11"').then(fontDone, fontDone);
+              setTimeout(fontDone, 8000);
+            } else fontDone();
+          },
+        };
+        // 遊戲程式載不到：提示重新整理
+        window.addEventListener('error', function (e) {
+          var src = e.target && (e.target.src || e.target.href);
+          if (src && /\.js(\?|$)/.test(src)) {
+            tip.textContent = '下載失敗了，請檢查網路後重新整理頁面。';
+            tip.classList.add('boot-error');
+          }
+        }, true);
+        requestAnimationFrame(frame);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
