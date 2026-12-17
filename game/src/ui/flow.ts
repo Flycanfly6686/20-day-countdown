@@ -41,6 +41,8 @@ import {
   totalHandover,
   type DayOffId,
   type Difficulty,
+  MIN_DECK,
+  SHRED_MAX,
 } from '../engine/run';
 import type { CombatState } from '../engine/types';
 import type { RunState, StoryNext } from './save';
@@ -308,9 +310,15 @@ export function lunchEat(r: RunState): RunState {
   return endDay({ ...r, sanity: Math.min(MAX_SANITY, r.sanity + LUNCH_HEAL) });
 }
 
+/** 碎掉選的牌（最多 SHRED_MAX 張，牌組至少留 MIN_DECK 張），然後結束今天 */
+export function shredCards(r: RunState, indices: number[]): RunState {
+  const limit = Math.max(0, Math.min(SHRED_MAX, r.deck.length - MIN_DECK));
+  const picked = new Set([...new Set(indices)].filter((i) => i >= 0 && i < r.deck.length).slice(0, limit));
+  return endDay({ ...r, deck: r.deck.filter((_, i) => !picked.has(i)) });
+}
+
 export function shredCard(r: RunState, index: number | null): RunState {
-  const deck = index === null ? r.deck : r.deck.filter((_, i) => i !== index);
-  return endDay({ ...r, deck });
+  return shredCards(r, index === null ? [] : [index]);
 }
 
 // ---------- 特休與驗收 ----------

@@ -20,6 +20,7 @@ import {
   goToFinal,
   lunchEat,
   shredCard,
+  shredCards,
   startDay,
 } from './flow';
 import type { RunState } from './save';
@@ -130,5 +131,28 @@ describe('碎紙機', () => {
     expect(html.indexOf('會議記錄')).toBeGreaterThan(head);
     expect(html.indexOf('會議記錄')).toBeLessThan(others);
     expect(html.indexOf('王老大轉傳的 AI 文章')).toBeLessThan(others);
+  });
+});
+
+describe('碎紙機一次 3 張', () => {
+  const at = (deck: string[]) => ({ ...freshRun(1), phase: 'shred' as const, deck });
+  const deck = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
+
+  it('碎掉選的牌，最多 3 張', () => {
+    expect(shredCards(at(deck), [0, 2, 4]).deck).toEqual(['b', 'd', 'f', 'g', 'h', 'i', 'j']);
+    expect(shredCards(at(deck), [0, 1, 2, 3]).deck).toHaveLength(7);
+    expect(shredCards(at(deck), []).deck).toHaveLength(10);
+    expect(shredCards(at(deck), [1, 1, 1]).deck).toHaveLength(9);
+  });
+
+  it('牌組至少留 6 張', () => {
+    expect(shredCards(at(deck.slice(0, 8)), [0, 1, 2]).deck).toHaveLength(6);
+    expect(shredCards(at(deck.slice(0, 6)), [0]).deck).toHaveLength(6);
+  });
+
+  it('碎紙機畫面寫最多 3 張', () => {
+    const html = renderToString(<App initial={at([...freshRun(1).deck])} />).replace(/<!-- -->/g, '');
+    expect(html).toContain('選最多 3 張牌');
+    expect(html).toContain('碎掉選的 0 張');
   });
 });

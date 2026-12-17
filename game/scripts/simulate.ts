@@ -14,6 +14,7 @@ import {
   MAX_SANITY,
   MEETING_MAX_GIVE,
   MIN_DECK,
+  SHRED_MAX,
   REST_HEAL,
   START_DECK,
   START_SANITY,
@@ -107,8 +108,7 @@ function runGame(seed: number, choose: Choose, give: Give) {
     else if (node === 'lunch') {
       if (sanity < MAX_SANITY - 8) sanity = Math.min(MAX_SANITY, sanity + LUNCH_HEAL);
       else {
-        const junk = deck.find(isChore);
-        if (junk && deck.length > MIN_DECK) deck = remove(deck, [junk]);
+        deck = remove(deck, deck.filter(isChore).slice(0, Math.max(0, Math.min(SHRED_MAX, deck.length - MIN_DECK))));
       }
     } else if (node === 'pantry') {
       const ev = pickEvent(Math.floor(day / 5), seen, sd);
@@ -121,8 +121,8 @@ function runGame(seed: number, choose: Choose, give: Give) {
         if ('addCard' in e) deck.push(e.addCard);
         if ('pulls' in e) deck = [...deck, ...gachaPull(sd + 7, e.pulls, DIFF)];
         if ('shred' in e) {
-          const junk = deck.find(isChore) ?? deck.find((c) => c === 'grind');
-          if (junk && deck.length > MIN_DECK) deck = remove(deck, [junk]);
+          const junk = [...deck.filter(isChore), ...deck.filter((c) => c === 'grind')];
+          deck = remove(deck, junk.slice(0, Math.max(0, Math.min(SHRED_MAX, deck.length - MIN_DECK))));
         }
       }
     } else if (node === 'dayoff') {

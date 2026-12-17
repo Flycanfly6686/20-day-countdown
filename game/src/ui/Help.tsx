@@ -12,6 +12,7 @@ import {
   MAX_SANITY,
   MEETING_MAX_GIVE,
   MIN_DECK,
+  SHRED_MAX,
   REST_HEAL,
   WEEKEND_HEAL,
 } from '../engine/run';
@@ -117,7 +118,7 @@ export function HelpContent({ tab, onClose }: { tab: Tab; onClose: () => void })
             例行公事比較好打；臨時需求比較難，但抽卡券多。越後面的週，工作越難。精神歸零就提前崩潰。
           </Row>
           <Row icon={NODE_INFO.pantry.icon} title="茶水間">遇到同事，二選一怎麼回應。可能回精神、加交接、拿到卡、多抽卡，或打開碎紙機。</Row>
-          <Row icon={NODE_INFO.lunch.icon} title="午休">吃飯回 {LUNCH_HEAL} 精神，或把一張牌丟進碎紙機（自己至少留 {MIN_DECK} 張）。適合丟雜事和弱牌。</Row>
+          <Row icon={NODE_INFO.lunch.icon} title="午休">吃飯回 {LUNCH_HEAL} 精神，或用碎紙機一次丟掉最多 {SHRED_MAX} 張牌（自己至少留 {MIN_DECK} 張）。適合丟雜事和弱牌。</Row>
           <Row icon={NODE_INFO.meeting.icon} title="交接會議">最多交 {MEETING_MAX_GIVE} 張牌給小桓。</Row>
           <Row icon={NODE_INFO.boss.icon} title="週五 Boss">
             每週最大的麻煩：王老大的慰留談話、兆大郎的臨時大案子、教會小桓。打完抽卡，再開一次交接會議（最多 {MAX_GIVE_PER_MEETING} 張）。

@@ -23,6 +23,8 @@ export const LUNCH_HEAL = 15;
 export const MEETING_MAX_GIVE = 5;
 export const MAX_GIVE_PER_MEETING = 3;
 export const MIN_DECK = 6;
+/** 碎紙機一次最多碎幾張 */
+export const SHRED_MAX = 3;
 /** 戰鬥中累積的交接進度上限（保底不超過約 20%） */
 export const BATTLE_HANDOVER_CAP = 20;
 export const HIGH_HANDOVER = 50;

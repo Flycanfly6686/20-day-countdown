@@ -49,7 +49,7 @@ import {
   handoverOf,
   lunchEat,
   meetingsLeftAfter,
-  shredCard,
+  shredCards,
   startDay,
 } from './flow';
 import { GachaScreen } from './GachaScreen';
@@ -394,7 +394,7 @@ function Game({ initial }: { initial?: RunState }) {
     return (
       <div className="page column">
         {calendarBar}
-        <ShredScreen run={run} onShred={(i) => go((r) => shredCard(r, i))} />
+        <ShredScreen run={run} onShred={(picked) => go((r) => shredCards(r, picked))} />
       </div>
     );
   }

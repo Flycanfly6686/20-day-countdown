@@ -3063,3 +3063,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .backup-ok { color: #2f7a4b; }
 .backup-warn { color: #b8442f; }
 .backup .panel > .btn:last-child { margin-top: 14px; }
+/* 選起來的牌會浮起 14px：上面留空間，不蓋到標題 */
+.shred-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.pool.shred-chores { padding-top: 24px; }
+.shred-group + .pool { padding-top: 24px; }

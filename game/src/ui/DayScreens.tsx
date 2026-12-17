@@ -1,9 +1,9 @@
 /** 20 天版的日常畫面：選行程、茶水間、午休、碎紙機 */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { dayLabel, NODE_INFO, type NodeKind } from '../engine/calendar';
 import { getCard } from '../engine/combat';
 import { getEvent, type EventEffect } from '../engine/events';
-import { isChore, LUNCH_HEAL, MAX_SANITY, MIN_DECK } from '../engine/run';
+import { isChore, LUNCH_HEAL, MAX_SANITY, MIN_DECK, SHRED_MAX } from '../engine/run';
 import { CardView } from './CardView';
 import { MonthGrid } from './Calendar';
 import { PixelSprite } from './PixelSprite';
@@ -126,7 +126,7 @@ export function LunchScreen({ run, onEat, onShred }: { run: RunState; onEat: () 
             🍜 吃頓好的（精神 +{LUNCH_HEAL}，現在 {run.sanity}/{MAX_SANITY}）
           </button>
           <button type="button" className="btn big event-choice" disabled={run.deck.length <= MIN_DECK} onClick={onShred}>
-            🗑 去碎紙機（把一張牌永久丟掉）
+            🗑 去碎紙機（最多 {SHRED_MAX} 張牌永久丟掉）
             {chores > 0 && <span className="choice-note">📎 牌組裡有 {chores} 張雜事，可以丟掉</span>}
           </button>
         </div>
@@ -135,8 +135,25 @@ export function LunchScreen({ run, onEat, onShred }: { run: RunState; onEat: () 
   );
 }
 
-export function ShredScreen({ run, onShred }: { run: RunState; onShred: (index: number | null) => void }) {
-  const canShred = run.deck.length > MIN_DECK;
+export function ShredScreen({ run, onShred }: { run: RunState; onShred: (picked: number[]) => void }) {
+  const limit = Math.max(0, Math.min(SHRED_MAX, run.deck.length - MIN_DECK));
+  const [picked, setPicked] = useState<number[]>([]);
+  const toggle = (i: number) =>
+    setPicked((p) => (p.includes(i) ? p.filter((x) => x !== i) : p.length < limit ? [...p, i] : p));
+  const card = ({ id, i }: { id: string; i: number }) => {
+    const on = picked.includes(i);
+    const full = !on && picked.length >= limit;
+    return (
+      <CardView
+        key={i}
+        card={getCard(id)}
+        selected={on}
+        disabled={full}
+        footer={on ? '✓ 要碎掉（再點取消）' : full ? `最多 ${limit} 張` : '🗑 選這張'}
+        onClick={full ? undefined : () => toggle(i)}
+      />
+    );
+  };
   // 雜事排最前面；onShred 仍然用牌組裡原本的位置
   const entries = run.deck.map((id, i) => ({ id, i }));
   const chores = entries.filter((e) => isChore(e.id));
@@ -145,25 +162,30 @@ export function ShredScreen({ run, onShred }: { run: RunState; onShred: (index: 
     <div className="window">
       <Bar title="🗑 碎紙機" />
       <div className="panel">
-        <Speaker who="ying_normal">選一張牌丟進碎紙機。雜事、或是不想再看到的牌都可以。{canShred ? '' : `（牌組至少要留 ${MIN_DECK} 張）`}</Speaker>
-        <button type="button" className="btn" onClick={() => onShred(null)}>
-          算了，不碎了 →
-        </button>
+        <Speaker who="ying_normal">
+          選最多 {SHRED_MAX} 張牌丟進碎紙機。雜事、或是不想再看到的牌都可以。
+          {limit === 0 ? `（牌組至少要留 ${MIN_DECK} 張，現在不能再碎了）` : limit < SHRED_MAX ? `（牌組至少要留 ${MIN_DECK} 張，這次最多 ${limit} 張）` : ''}
+        </Speaker>
+        <div className="shred-actions">
+          <button type="button" className="btn primary" disabled={picked.length === 0} onClick={() => onShred(picked)}>
+            🗑 碎掉選的 {picked.length} 張 →
+          </button>
+          <button type="button" className="btn" onClick={() => onShred([])}>
+            算了，不碎了 →
+          </button>
+          <span className="dim">已選 {picked.length}／{limit}</span>
+        </div>
         {chores.length > 0 && (
           <>
             <h3 className="shred-group chores">📎 雜事 {chores.length} 張：建議先丟</h3>
             <div className="pool shred-chores">
-              {chores.map(({ id, i }) => (
-                <CardView key={i} card={getCard(id)} footer="🗑 碎掉這張" onClick={canShred ? () => onShred(i) : undefined} />
-              ))}
+              {chores.map(card)}
             </div>
             <h3 className="shred-group">其他牌</h3>
           </>
         )}
         <div className="pool">
-          {others.map(({ id, i }) => (
-            <CardView key={i} card={getCard(id)} footer="🗑 碎掉這張" onClick={canShred ? () => onShred(i) : undefined} />
-          ))}
+          {others.map(card)}
         </div>
       </div>
     </div>
