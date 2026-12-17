@@ -9,7 +9,7 @@ const DRAG_THRESHOLD = 8;
 const PLAY_LINE = 60;
 
 /** 會隨這回合狀態變化的牌：顯示現在實際的數值 */
-function liveText(state: CombatState, card: CardDef, inst: CardInstance): string | undefined {
+export function liveText(state: CombatState, card: CardDef, inst: CardInstance): string | undefined {
   const parts: string[] = [];
   const hasDamage = card.effects.some((e) => e.type === 'damage');
   for (const e of card.effects) {
@@ -34,8 +34,8 @@ interface Props {
   state: CombatState;
   canPlay: (uid: number) => boolean;
   onPlay: (req: PlayRequest) => void;
-  /** 點擊（沒有拖曳）時；回傳 true 表示已處理 */
-  onClickCard?: (uid: number) => void;
+  /** 點擊（沒有拖曳）時；pointerType 用來分辨手機觸控 */
+  onClickCard?: (uid: number, pointerType: string) => void;
   selected?: number | null;
   /** 拖曳中、滑鼠下方的工作 uid（給工作卡高亮用） */
   onHover?: (enemyUid: number | null) => void;
@@ -110,7 +110,7 @@ export function Hand({ state, canPlay, onPlay, onClickCard, selected, onHover }:
     setDrag(null);
     onHover?.(null);
     if (!d.moved) {
-      onClickCard?.(d.uid);
+      onClickCard?.(d.uid, e.pointerType);
       return;
     }
     if (!canPlay(d.uid)) return;

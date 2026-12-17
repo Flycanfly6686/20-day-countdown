@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { canPlay, deadlineAfterTurn, endTurn, forecastEndTurn, getCard, needsTarget, playCard } from '../engine/combat';
+import { CardView } from './CardView';
+import { canPlay, deadlineAfterTurn, effectiveCost, endTurn, forecastEndTurn, getCard, needsTarget, playCard } from '../engine/combat';
 import type { CombatState } from '../engine/types';
 import { BG_H, BG_W, bgRects, type BgId, type Light } from './backgrounds';
 import { play as sfx } from './audio';
 import { Flights, Popups, useFlights, useHitEffects } from './effects';
 import { EnemyView } from './EnemyView';
-import { Hand, type PlayRequest } from './Hand';
+import { Hand, liveText, type PlayRequest } from './Hand';
 import { PixelSprite } from './PixelSprite';
 import { AVATARS } from './sprites';
 
@@ -155,6 +156,18 @@ export function LogPanel({ log }: { log: string[] }) {
 export function CombatView({ title, state, bg, onChange, onFinish }: Props) {
   const [selected, setSelected] = useState<number | null>(null);
   const [hoverEnemy, setHoverEnemy] = useState<number | null>(null);
+  // 手機觸控：點牌先放大看說明，再點一次（或按「打出」）才出牌
+  const [touch, setTouch] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(hover: none)').matches);
+  const [forecastOpen, setForecastOpen] = useState(false);
+  // 手指放開後瀏覽器會在同一點補一次 click：預覽剛打開的這一下不算
+  const previewAt = useRef(0);
+  useEffect(() => {
+    previewAt.current = performance.now();
+  }, [selected]);
+  const selectedInst = selected !== null ? state.hand.find((c) => c.uid === selected) : undefined;
+  const selectedNeedsTarget = !!selectedInst && needsTarget(getCard(selectedInst.cardId)) && state.enemies.length > 1;
+  const previewReady = () => performance.now() - previewAt.current > 400;
+  useEffect(() => setForecastOpen(false), [state.turn]);
   const { popups, shaking, ghosts } = useHitEffects(state);
   // 桌上的工作＋剛處理完的殘影（插回原本的位置，避免其他工作瞬間跳位）
   const desk: { enemy: CombatState['enemies'][number]; ghost?: (typeof ghosts)[number] }[] = state.enemies.map((enemy) => ({ enemy }));
@@ -219,8 +232,23 @@ export function CombatView({ title, state, bg, onChange, onFinish }: Props) {
     setSelected(null);
   }
 
-  function clickCard(uid: number) {
-    if (finished || !canPlay(state, uid)) return;
+  function clickCard(uid: number, pointerType = 'mouse') {
+    if (finished) return;
+    const isTouch = touch || pointerType === 'touch';
+    if (isTouch) {
+      if (!touch) setTouch(true);
+      // 第一下：選起來看說明（打不出的牌也能看）；第二下：出牌
+      if (selected !== uid) {
+        setSelected(uid);
+        return;
+      }
+      if (!canPlay(state, uid)) return setSelected(null);
+      const c = getCard(state.hand.find((x) => x.uid === uid)!.cardId);
+      if (needsTarget(c) && state.enemies.length > 1) return;
+      play({ uid, targetUid: state.enemies[0]?.uid, from: cardRect(uid) });
+      return;
+    }
+    if (!canPlay(state, uid)) return;
     const card = getCard(state.hand.find((c) => c.uid === uid)!.cardId);
     if (needsTarget(card) && state.enemies.length > 1) {
       setSelected(selected === uid ? null : uid);
@@ -266,13 +294,32 @@ export function CombatView({ title, state, bg, onChange, onFinish }: Props) {
         <ActorPanel state={state} face={yingFace(state)} name="小穎" label="精神" popups={popups} shaking={shaking.has('actor')} />
         <div className="midbar-actions">
           <span className="hint">
-            {selected !== null ? '👉 點一件工作當目標' : '往上拖曳出牌（要目標的拖到工作上）'}
+            {touch
+              ? selected !== null
+                ? selectedNeedsTarget
+                  ? '👆 點一件工作當目標'
+                  : '👆 按「打出」或再點一次'
+                : '點牌看說明，點兩下出牌'
+              : selected !== null
+                ? '👉 點一件工作當目標'
+                : '往上拖曳出牌（要目標的拖到工作上）'}
           </span>
           {(() => {
             const due = state.enemies.filter((e) => e.workload > 0 && deadlineAfterTurn(e) <= 0);
             const dmg = due.reduce((n, e) => n + e.deadlineDamage, 0);
             return (
-              <div className="end-turn-wrap">
+              <div className={`end-turn-wrap ${forecastOpen ? 'open' : ''}`}>
+                {!finished && (
+                  <button
+                    type="button"
+                    className={`btn tiny forecast-toggle ${forecastLevel(state)}`}
+                    aria-label="結束回合會怎樣"
+                    aria-expanded={forecastOpen}
+                    onClick={() => setForecastOpen((o) => !o)}
+                  >
+                    📊
+                  </button>
+                )}
                 <button
                   type="button"
                   data-tut="end-turn"
@@ -297,6 +344,32 @@ export function CombatView({ title, state, bg, onChange, onFinish }: Props) {
         selected={selected}
         onHover={setHoverEnemy}
       />
+
+      {touch && selected !== null && state.hand.some((c) => c.uid === selected) && !finished && (() => {
+        const inst = state.hand.find((c) => c.uid === selected)!;
+        const card = getCard(inst.cardId);
+        const playable = canPlay(state, inst.uid);
+        const aim = needsTarget(card) && state.enemies.length > 1;
+        return (
+          <div className="card-preview" role="dialog" aria-label={card.name}>
+            <CardView card={card} live={liveText(state, card, inst)} cost={effectiveCost(state, card, inst)} disabled={!playable} />
+            <div className="card-preview-actions">
+              {!playable ? (
+                <span className="card-preview-note">現在打不出來（體力不夠或不能打）</span>
+              ) : aim ? (
+                <span className="card-preview-note">👆 點上面的一件工作當目標</span>
+              ) : (
+                <button type="button" className="btn primary" onClick={() => previewReady() && play({ uid: inst.uid, targetUid: state.enemies[0]?.uid, from: cardRect(inst.uid) })}>
+                  打出
+                </button>
+              )}
+              <button type="button" className="btn" onClick={() => previewReady() && setSelected(null)}>
+                取消
+              </button>
+            </div>
+          </div>
+        );
+      })()}
 
       <LogPanel log={state.log} />
       <Flights flights={flights} />

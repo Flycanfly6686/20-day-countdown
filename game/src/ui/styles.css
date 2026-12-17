@@ -929,9 +929,12 @@ hr {
   transform-origin: 50% 120%;
 }
 
-.hand-slot:hover:not(.dragging) {
-  transform: translateY(-36px) scale(1.08) !important;
-  z-index: 50 !important;
+/* 有滑鼠才做移上去放大（手機點一下會卡在 hover 狀態） */
+@media (hover: hover) {
+  .hand-slot:hover:not(.dragging) {
+    transform: translateY(-36px) scale(1.08) !important;
+    z-index: 50 !important;
+  }
 }
 
 .hand-slot.dragging {
@@ -2847,3 +2850,127 @@ h1, h2, h3, h4,
 @media (prefers-reduced-motion: reduce) {
   .ticket.done, .ticket.done::after, .ticket.shake::after { animation-duration: 0.01s; }
 }
+
+/* =========================================================
+   手機與平板（觸控）
+   ========================================================= */
+.brawl-stage canvas { touch-action: none; }
+
+/* 結束回合預估：觸控裝置用 📊 按鈕打開，不靠滑鼠移上去 */
+.forecast-toggle { display: none; }
+.forecast-toggle.fatal { background: var(--red); color: #fff; }
+.forecast-toggle.danger { background: var(--gold); }
+.end-turn-wrap.open .forecast-pop { opacity: 1; visibility: visible; transform: none; }
+@media (hover: none) {
+  .forecast-toggle { display: inline-flex; }
+  .end-turn-wrap { display: flex; align-items: center; gap: 6px; }
+  .end-turn-wrap:not(.open):hover .forecast-pop,
+  .end-turn-wrap:not(.open):focus-within .forecast-pop { opacity: 0; visibility: hidden; }
+  /* 選起來的牌往上浮 */
+  .hand-slot:has(.card.selected) { transform: translateY(-22px) !important; z-index: 60 !important; }
+  .hand-slot .card.selected { transform: none; }
+}
+
+/* 點牌後的放大預覽 */
+.card-preview {
+  position: fixed;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  z-index: 250;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 12px 14px;
+  background: rgba(29, 29, 38, 0.94);
+  box-shadow: 0 0 0 3px var(--ink), 5px 5px 0 3px rgba(0, 0, 0, 0.35);
+  max-width: calc(100vw - 16px);
+  box-sizing: border-box;
+}
+.card-preview .card { flex: none; }
+.card-preview-actions { display: flex; flex-direction: column; gap: 10px; width: 132px; }
+.card-preview-actions .btn { width: 100%; }
+.card-preview-note { color: #fff; font-size: 13px; line-height: 1.5; }
+
+/* ---------- 小螢幕共用（直向手機、橫向手機） ---------- */
+@media (max-width: 700px), (max-height: 500px) {
+  .page { padding: 6px; }
+  .page.column { gap: 6px; }
+  .calendar { flex-wrap: nowrap; align-items: center; gap: 4px; padding: 4px 6px; }
+  .calendar .cal-strip { display: none; }
+  .calendar-title { margin-right: auto; min-width: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .calendar .btn.tiny { padding: 2px 6px; }
+  .screen-title { font-size: 13px; padding: 4px 8px; letter-spacing: 0; }
+
+  .enemies { gap: 8px; padding: 8px; min-height: 0; }
+  .ticket { padding: 6px 7px; gap: 4px; }
+  .ticket .speech { display: none; }
+  .ticket-title { font-size: 13px; }
+  .issuer svg { width: 32px; height: 32px; }
+  .issuer span { font-size: 9px; }
+  .deadline { font-size: 10.5px; }
+  .intent { font-size: 11px; padding: 2px 5px; }
+  .ticket .pbar-label { font-size: 10px; }
+
+  .midbar { padding: 6px 8px; gap: 6px; }
+  .actor-avatar svg { width: 44px; height: 44px; }
+  .actor-panel { gap: 8px; }
+  .actor-info .pbar { width: 150px; }
+  .chip { font-size: 11px; padding: 0 5px; }
+  .midbar-actions .hint { font-size: 12px; }
+
+  .hand-area { min-height: 0; padding: 18px 4px 10px; }
+  .hand-slot { margin: 0 -24px; }
+  .hand-slot .card-enter { zoom: 0.62; }
+
+  /* 戰鬥紀錄：不要蓋住手牌，改放在畫面最下面 */
+  .log-window { position: static; width: 100%; box-shadow: none; }
+
+  .month-row { grid-template-columns: 36px repeat(5, minmax(0, 1fr)); gap: 4px; }
+  .day-cell.big { width: auto; height: 44px; font-size: 18px; }
+  .month-week { font-size: 10px; }
+}
+
+/* ---------- 直向手機 ---------- */
+@media (max-width: 700px) {
+  .ticket { width: calc(50% - 4px); max-width: 260px; box-sizing: border-box; }
+  .ticket:only-child { width: min(100%, 300px); }
+  .midbar { flex-wrap: wrap; }
+  .midbar-actions { flex: 1 1 100%; }
+  .midbar-actions .hint { text-align: left; }
+
+  .brawl { width: 100%; }
+  .brawl-hud { flex-wrap: wrap; gap: 6px; font-size: 11px; }
+  .upgrade-list { flex-direction: column; }
+}
+/* 小螢幕：驗收大亂鬥的說明／升級視窗改成蓋滿整個畫面，才放得下 */
+@media (max-width: 700px), (max-height: 500px) {
+  .brawl-overlay { position: fixed; z-index: 400; overflow-y: auto; padding: 16px; justify-content: safe center; background: rgba(20, 20, 28, 0.97); }
+  .brawl-hud { font-size: 11px; padding: 3px 6px; gap: 6px; }
+  .brawl-phase { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .brawl-hp { flex: 2 1 90px; }
+  .brawl-xp { flex: 1 1 50px; }
+  .brawl-hud .btn.tiny { white-space: nowrap; flex: none; }
+}
+@media (orientation: portrait) and (pointer: coarse) {
+  .brawl::before {
+    content: '📱 把手機橫過來，驗收畫面會大很多';
+    font-size: 12px;
+    text-align: center;
+    color: #fff;
+    text-shadow: 1px 1px 0 var(--ink);
+  }
+}
+
+/* ---------- 橫向手機：畫面以高度為準 ---------- */
+@media (max-height: 500px) {
+  .brawl { width: min(1000px, 96vw, calc((100svh - 56px) * 16 / 9)); }
+  /* 驗收時用不到上方月曆列，讓畫面大一點 */
+  .page:has(.brawl) > .calendar { display: none; }
+  .stage { width: min(1000px, 96vw, calc((100svh - 70px) * 16 / 9)); }
+  .ticket { width: 230px; }
+  .hand-slot .card-enter { zoom: 0.55; }
+  .hand-area { padding-top: 14px; }
+  .midbar { flex-wrap: nowrap; }
+}
+.brawl-version { white-space: nowrap; }

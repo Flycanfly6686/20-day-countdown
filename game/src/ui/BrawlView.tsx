@@ -55,6 +55,8 @@ function drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, cx: number, c
 }
 
 const FONT = "'Cubic 11', 'Microsoft JhengHei', monospace";
+/** 觸控時小桓停在手指上方多少 px（畫面座標），才不會被手指擋住 */
+const TOUCH_LIFT = 56;
 
 function drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, size = 14) {
   ctx.font = `${size}px ${FONT}`;
@@ -239,7 +241,9 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
 
   function onPointerMove(e: ReactPointerEvent<HTMLCanvasElement>) {
     const rect = e.currentTarget.getBoundingClientRect();
-    mouse.current = { mx: ((e.clientX - rect.left) / rect.width) * W, my: ((e.clientY - rect.top) / rect.height) * H };
+    // 手指會擋住小桓：觸控時讓它待在手指上方一點
+    const lift = e.pointerType === 'touch' ? TOUCH_LIFT : 0;
+    mouse.current = { mx: ((e.clientX - rect.left) / rect.width) * W, my: Math.max(0, ((e.clientY - lift - rect.top) / rect.height) * H) };
   }
 
   function retry() {
@@ -248,6 +252,7 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
     setOverlay('start');
   }
 
+  const coarse = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
   const s = stateRef.current;
   const boss = bossOf(s);
   const hpPct = (s.hp / s.maxHp) * 100;
@@ -275,7 +280,7 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
       </div>
 
       <div className={`brawl-stage ${s.hallu ? `hallu hallu-${s.hallu.kind}` : ''}`}>
-        <canvas ref={canvasRef} width={W} height={H} onPointerMove={onPointerMove} />
+        <canvas ref={canvasRef} width={W} height={H} onPointerMove={onPointerMove} onPointerDown={onPointerMove} />
 
         {boss && (
           <div className="boss-bar">
@@ -343,11 +348,15 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
               小桓 <b>{stats.version}</b>（交接 {stats.handover}%）：「{stats.versionLine}」
             </p>
             <ul className="brawl-rules">
-              <li>🖱 <b>移動滑鼠</b>，小桓會跟著游標走；回覆郵件會<b>自動發射</b>。</li>
+              {coarse ? (
+                <li>👆 <b>手指按住畫面拖曳</b>，小桓會跟著走（停在手指上方一點）；回覆郵件會<b>自動發射</b>。</li>
+              ) : (
+                <li>🖱 <b>移動滑鼠</b>，小桓會跟著游標走；回覆郵件會<b>自動發射</b>。</li>
+              )}
               <li>閃開客戶的需求與子彈。撿經驗升級，選擇小穎的遠端支援。</li>
               <li>撐過約 2 分鐘後，客戶「驗收窗口」登場。打倒它就通過驗收。</li>
               <li>小桓偶爾會出現<b>幻覺</b>（方向顛倒、亂寄信……），撐過去就好。</li>
-              {!retried && <li>失敗可以重試一次。按 Esc 暫停。</li>}
+              {!retried && <li>失敗可以重試一次。{coarse ? '按右上角「⏸ 暫停」暫停。' : '按 Esc 暫停。'}</li>}
             </ul>
             <div className="brawl-statline">
               穩定度 {stats.maxHp}｜速度 {stats.speed}｜發射間隔 {stats.fireCd.toFixed(2)} 秒｜傷害 ×{stats.dmgMult.toFixed(2)}｜幻覺約每 {Math.round(stats.halluEvery)} 秒
