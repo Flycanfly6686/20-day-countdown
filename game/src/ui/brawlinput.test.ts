@@ -21,3 +21,15 @@ describe('驗收戰操作', () => {
     expect(stickInput(100, 100, 104, 103, 56)).toEqual({ dx: 0, dy: 0 });
   });
 });
+
+describe('驗收前的圖鑑', () => {
+  it('列出要躲的、要撿的和自己的郵件', async () => {
+    const { renderToString } = await import('react-dom/server');
+    const { createElement } = await import('react');
+    const { BrawlLegend } = await import('./BrawlView');
+    const html = renderToString(createElement(BrawlLegend));
+    for (const t of ['需求', '需求變更', '客戶追問', '客戶・國軍', '交接文件', '金色資料夾', '你的郵件']) expect(html).toContain(t);
+    expect(html.match(/legend-avoid/g)).toHaveLength(4);
+    expect(html.match(/legend-get/g)).toHaveLength(2);
+  });
+});

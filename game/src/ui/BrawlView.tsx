@@ -73,6 +73,31 @@ export function stickInput(ox: number, oy: number, x: number, y: number, r = STI
   return { dx: dx * k, dy: dy * k };
 }
 
+/** 驗收前的圖鑑：畫面上的東西是什麼、要躲還是要撿 */
+const LEGEND: { sprite: Sprite; name: string; tip: string; kind: 'avoid' | 'get' | 'you' }[] = [
+  { sprite: BRAWL_ART.note, name: '需求', tip: '碰到扣穩定度', kind: 'avoid' },
+  { sprite: BRAWL_ART.change, name: '需求變更', tip: '打倒會分裂', kind: 'avoid' },
+  { sprite: BRAWL_ART.ask, name: '客戶追問', tip: '子彈，要躲', kind: 'avoid' },
+  { sprite: BRAWL_ART.guojun, name: '客戶・國軍', tip: '最後的 Boss', kind: 'avoid' },
+  { sprite: BRAWL_ART.doc, name: '交接文件', tip: '經驗，去撿', kind: 'get' },
+  { sprite: BRAWL_ART.folder, name: '金色資料夾', tip: '大量經驗', kind: 'get' },
+  { sprite: BRAWL_ART.mail, name: '你的郵件', tip: '自動發射', kind: 'you' },
+];
+
+export function BrawlLegend() {
+  return (
+    <div className="brawl-legend">
+      {LEGEND.map((l) => (
+        <div key={l.name} className={`legend-item legend-${l.kind}`}>
+          <PixelSprite sprite={l.sprite} scale={2} />
+          <b>{l.name}</b>
+          <span>{l.tip}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function botFace(s: BrawlState): Sprite {
   if (s.hallu) return AVATARS.bot_hallucinating;
   if (s.meetingLeft > 0) return AVATARS.bot_thinking;
@@ -327,6 +352,7 @@ export function BrawlView({ stats, onFinish, onMemory, setup }: Props) {
               <li>小桓偶爾會出現<b>幻覺</b>（方向顛倒、亂寄信……），撐過去就好。</li>
               {!retried && <li>失敗可以重試一次。{coarse ? '按右上角「⏸ 暫停」暫停。' : '按 Esc 暫停。'}</li>}
             </ul>
+            <BrawlLegend />
             <div className="brawl-statline">
               穩定度 {stats.maxHp}｜速度 {stats.speed}｜發射間隔 {stats.fireCd.toFixed(2)} 秒｜傷害 ×{stats.dmgMult.toFixed(2)}｜幻覺約每 {Math.round(stats.halluEvery)} 秒
             </div>

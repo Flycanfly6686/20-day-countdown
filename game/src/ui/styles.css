@@ -3125,3 +3125,31 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .demo-result.won { color: #2f7a4b; }
 .demo-result.lost { color: #b8442f; }
 .demo-foot { margin-top: 10px; text-align: center; }
+
+/* 驗收前的圖鑑 */
+.brawl-overlay { overflow-y: auto; }
+.brawl-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 760px; }
+.legend-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  padding: 6px 4px 5px;
+  line-height: 1.25;
+  background: rgba(255, 255, 255, 0.08);
+  border: 2px solid rgba(255, 255, 255, 0.18);
+}
+.legend-item b { font-size: 13px; margin-top: 2px; }
+.legend-item span { font-size: 11px; color: #c9d6e6; }
+.legend-avoid { border-color: #ff8a7a; }
+.legend-avoid span { color: #ffb0a5; }
+.legend-get { border-color: #8fd3a8; }
+.legend-get span { color: #b8ecc8; }
+.legend-you { border-color: #9cc3ef; }
+@media (max-width: 700px), (max-height: 500px) {
+  .brawl-legend { gap: 4px; }
+  .legend-item { width: 76px; padding: 4px 2px; }
+  .legend-item svg { width: 24px; height: 24px; }
+  .legend-item b { font-size: 11px; }
+  .legend-item span { font-size: 10px; }
+}
