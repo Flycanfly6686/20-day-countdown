@@ -1,6 +1,6 @@
 {
   "name": "離職倒數 20 天",
-  "short_name": "離職倒數",
+  "short_name": "離職倒數20天",
   "description": "一張一張把工作交出去，然後體面地離開。",
   "lang": "zh-Hant",
   "start_url": "./",
