@@ -54,15 +54,15 @@ import {
 } from './flow';
 import { GachaScreen } from './GachaScreen';
 import { Help, OpenHelpContext, useOpenHelp } from './Help';
-import { MainMenu, SaveDialog, SlotScreen } from './MainMenu';
+import { LoadScreen, MainMenu, NewGameScreen, SaveDialog } from './MainMenu';
 import { PixelSprite } from './PixelSprite';
-import { addToAlbum, isUnlocked, loadSlot, markCleared, saveSlot, type RunState } from './save';
+import { addToAlbum, AUTO, isUnlocked, loadSlot, markCleared, migrateToAuto, saveSlot, type RunState, type SlotId } from './save';
 import { Tutorial } from './Tutorial';
 import { installAudio, play, setMusic, type Track } from './audio';
 import { AVATARS } from './sprites';
 import { StoryScene } from './StoryScene';
 
-type Screen = { kind: 'menu' } | { kind: 'slots'; mode: 'new' | 'load' } | { kind: 'album' } | { kind: 'game' };
+type Screen = { kind: 'menu' } | { kind: 'new' } | { kind: 'load' } | { kind: 'album' } | { kind: 'game' };
 
 /** initial：直接從某個進度開始（測試用） */
 export function App({ initial }: { initial?: RunState } = {}) {
@@ -107,14 +107,18 @@ function musicFor(r: RunState): Track {
 function Game({ initial }: { initial?: RunState }) {
   const openHelp = useOpenHelp();
   const [screen, setScreen] = useState<Screen>(initial ? { kind: 'game' } : { kind: 'menu' });
-  const [slot, setSlot] = useState<number | null>(null);
   const [run, setRun] = useState<RunState>(() => initial ?? freshRun());
+  // 換一局時 +1，讓戰鬥等畫面重新掛載
+  const [runId, setRunId] = useState(0);
   const [saving, setSaving] = useState(false);
 
-  // 自動存檔：進度有任何變化就存
+  // 舊版存檔：把最近一局搬成「自動存檔」
+  useEffect(() => migrateToAuto(), []);
+
+  // 自動存檔：進度有任何變化就存到「自動存檔」（手動存檔只在按「📥 存檔」時寫入）
   useEffect(() => {
-    if (slot !== null && screen.kind === 'game') saveSlot(slot, run);
-  }, [run, slot, screen.kind]);
+    if (screen.kind === 'game' && !initial) saveSlot(AUTO, run);
+  }, [run, screen.kind, initial]);
 
   // 背景音樂跟著畫面走
   const track: Track = screen.kind === 'game' ? musicFor(run) : 'menu';
@@ -128,29 +132,37 @@ function Game({ initial }: { initial?: RunState }) {
   const update = (patch: Partial<RunState>) => setRun((r) => ({ ...r, ...patch }));
   const go = (fn: (r: RunState) => RunState) => setRun((r) => fn(r));
 
-  function openSlot(i: number, mode: 'new' | 'load', difficulty: Difficulty = 'normal') {
-    const data = mode === 'load' ? loadSlot(i) : null;
-    const next = data?.run ?? freshRun(undefined, difficulty);
-    setSlot(i);
+  /** 換成另一局（新遊戲、讀檔、再玩一次），之後的進度都存到自動存檔 */
+  function startRun(next: RunState) {
     setRun(next);
-    if (!data) saveSlot(i, next);
+    setRunId((n) => n + 1);
+    saveSlot(AUTO, next);
     setScreen({ kind: 'game' });
+  }
+
+  function newGame(difficulty: Difficulty) {
+    startRun(freshRun(undefined, difficulty));
+  }
+
+  /** 讀檔：手動存檔讀進來之後接著玩，那一格本身不會被改 */
+  function loadGame(id: SlotId) {
+    const data = loadSlot(id);
+    if (data) startRun(data.run);
   }
 
   if (screen.kind === 'menu') {
     return (
       <MainMenu
-        onNew={() => setScreen({ kind: 'slots', mode: 'new' })}
-        onLoad={() => setScreen({ kind: 'slots', mode: 'load' })}
-        onContinue={(i) => openSlot(i, 'load')}
+        onNew={() => setScreen({ kind: 'new' })}
+        onLoad={() => setScreen({ kind: 'load' })}
+        onContinue={() => loadGame(AUTO)}
         onAlbum={() => setScreen({ kind: 'album' })}
       />
     );
   }
   if (screen.kind === 'album') return <Album onBack={() => setScreen({ kind: 'menu' })} />;
-  if (screen.kind === 'slots') {
-    return <SlotScreen mode={screen.mode} onPick={(i, d) => openSlot(i, screen.mode, d)} onBack={() => setScreen({ kind: 'menu' })} />;
-  }
+  if (screen.kind === 'new') return <NewGameScreen onStart={newGame} onBack={() => setScreen({ kind: 'menu' })} />;
+  if (screen.kind === 'load') return <LoadScreen onPick={loadGame} onBack={() => setScreen({ kind: 'menu' })} />;
 
   const toMenu = () => setScreen({ kind: 'menu' });
 
@@ -172,7 +184,7 @@ function Game({ initial }: { initial?: RunState }) {
           <button type="button" className="btn tiny" onClick={() => update({ notice: undefined })} title="知道了">✕</button>
         </div>
       )}
-      {saving && <SaveDialog run={run} current={slot} onClose={() => setSaving(false)} />}
+      {saving && <SaveDialog run={run} onClose={() => setSaving(false)} />}
     </>
   );
 
@@ -261,7 +273,7 @@ function Game({ initial }: { initial?: RunState }) {
       <div className="page column">
         {calendarBar}
         <CombatView
-          key={`${slot}-${day}`}
+          key={`${runId}-${day}`}
           title={`${dayLabel(day)}｜${kindTitle}`}
           state={run.battle}
           bg={battleBg(run.node, weekOf(day))}
@@ -458,7 +470,7 @@ function Game({ initial }: { initial?: RunState }) {
       <div className="page column">
         {calendarBar}
         <BrawlView
-          key={`${slot}-final`}
+          key={`${runId}-final`}
           stats={stats}
           onMemory={(id) => {
             addToAlbum([id]);
@@ -504,11 +516,11 @@ function Game({ initial }: { initial?: RunState }) {
             <li>擺爛↔責任感：{run.slider > 0 ? `+${run.slider}` : run.slider}</li>
             <li>交給小桓：{given.length} 張（其中雜事 {choresGiven} 張）｜驗收時的小桓：{stats.version}</li>
           </ul>
-          <button type="button" className="btn primary big" onClick={() => setRun(freshRun(undefined, diff.id))}>
+          <button type="button" className="btn primary big" onClick={() => startRun(freshRun(undefined, diff.id))}>
             在這個存檔再離職一次（{diff.label}）
           </button>
           {nextDiff && nextOpen && (
-            <button type="button" className="btn big" onClick={() => setRun(freshRun(undefined, nextDiff))}>
+            <button type="button" className="btn big" onClick={() => startRun(freshRun(undefined, nextDiff))}>
               {DIFFICULTIES[nextDiff].icon} 挑戰{DIFFICULTIES[nextDiff].label}模式
             </button>
           )}

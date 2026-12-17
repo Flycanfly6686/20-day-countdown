@@ -3005,3 +3005,23 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   min-height: 0;
 }
 .hand-slot .card.long-text .card-text { -webkit-line-clamp: 5; line-clamp: 5; }
+
+/* ---------- 開始遊戲（只選難度）／讀取存檔 ---------- */
+.new-game-warn {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  font-size: 13px;
+  line-height: 1.6;
+  background: #fff6c8;
+  box-shadow: 0 0 0 2px var(--ink);
+}
+.new-game-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.slot.auto .slot-no { background: var(--handle, #3b74c4); }
+.slot-note { margin: 12px 0 4px; font-size: 12px; }

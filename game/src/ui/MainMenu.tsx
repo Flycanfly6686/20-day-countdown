@@ -4,7 +4,7 @@ import { DIFFICULTIES, DIFFICULTY_ORDER, difficultyDef, type Difficulty } from '
 import { AudioSliders } from './AudioControl';
 import { useOpenHelp } from './Help';
 import { PixelSprite } from './PixelSprite';
-import { deleteSlot, isUnlocked, latestInProgress, listSlots, loadCleared, saveSlot, SLOT_COUNT, type RunState, type SaveData } from './save';
+import { AUTO, autoInProgress, deleteSlot, hasAnySave, isUnlocked, listSlots, loadCleared, loadSlot, saveSlot, SLOT_COUNT, type RunState, type SaveData, type SlotId } from './save';
 import { AVATARS } from './sprites';
 
 const CAST = ['wang', 'shufu', 'fuli', 'ying_normal', 'bot_confident', 'yage', 'jing', 'yujia'];
@@ -40,14 +40,14 @@ function formatTime(t: number): string {
 interface MenuProps {
   onNew: () => void;
   onLoad: () => void;
-  onContinue: (slot: number) => void;
+  onContinue: () => void;
   onAlbum: () => void;
 }
 
 export function MainMenu({ onNew, onLoad, onContinue, onAlbum }: MenuProps) {
   const openHelp = useOpenHelp();
-  const latest = latestInProgress();
-  const hasAny = listSlots().some(Boolean);
+  const auto = autoInProgress();
+  const hasAny = hasAnySave();
   return (
     <div className="page menu-page">
       <div className="menu">
@@ -68,12 +68,12 @@ export function MainMenu({ onNew, onLoad, onContinue, onAlbum }: MenuProps) {
         </div>
 
         <div className="menu-buttons">
-          {latest !== null && (
-            <button type="button" className="btn primary big" onClick={() => onContinue(latest)}>
-              ▶ 繼續（存檔 {latest + 1}）
+          {auto && (
+            <button type="button" className="btn primary big" onClick={onContinue}>
+              ▶ 繼續（{dayLabel(auto.run.day)}）
             </button>
           )}
-          <button type="button" className={`btn big ${latest === null ? 'primary' : ''}`} onClick={onNew}>
+          <button type="button" className={`btn big ${auto ? '' : 'primary'}`} onClick={onNew}>
             ✉ 開始遊戲
           </button>
           <button type="button" className="btn big" disabled={!hasAny} onClick={onLoad}>
@@ -95,8 +95,29 @@ export function MainMenu({ onNew, onLoad, onContinue, onAlbum }: MenuProps) {
   );
 }
 
-/** 遊戲中手動存檔：把目前進度另存到任一格（目前這格本來就會自動存檔） */
-export function SaveDialog({ run, current, onClose }: { run: RunState; current: number | null; onClose: () => void }) {
+/** 存檔一格的內容（難度、進度、時間） */
+function SlotInfo({ save, avatar }: { save: SaveData; avatar?: boolean }) {
+  const d = difficultyDef(save.run.difficulty);
+  return (
+    <span className="slot-info">
+      {avatar && <PixelSprite sprite={save.run.phase === 'final' || save.run.phase === 'result' ? AVATARS.bot_confident : AVATARS.ying_normal} scale={2} />}
+      <span>
+        <b>
+          <span className={`diff-tag diff-${save.run.difficulty ?? 'normal'}`}>
+            {d.icon} {d.label}
+          </span>{' '}
+          {describe(save)}
+        </b>
+        <small>
+          精神 {save.run.sanity}｜已交給小桓 {save.run.given.length} 張｜{formatTime(save.updatedAt)}
+        </small>
+      </span>
+    </span>
+  );
+}
+
+/** 遊戲中手動存檔：把目前進度存到 5 格中的一格（固定下來，不會再變） */
+export function SaveDialog({ run, onClose }: { run: RunState; onClose: () => void }) {
   const [slots, setSlots] = useState(listSlots);
   const [confirm, setConfirm] = useState<number | null>(null);
   const [saved, setSaved] = useState<number | null>(null);
@@ -120,32 +141,17 @@ export function SaveDialog({ run, current, onClose }: { run: RunState; current: 
           <button type="button" className="btn tiny" onClick={onClose}>✕ 關閉</button>
         </div>
         <div className="panel">
-          <p className="dim">把現在的進度另存到一格。目前這格會一直自動存檔；存到別格的進度會固定下來，之後想重來可以從主畫面讀取。</p>
+          <p className="dim">把現在的進度存到一格，存好就固定不動；之後可以從主畫面「讀取存檔」回到這裡。（遊戲過程會一直存在「自動存檔」，不用擔心沒存到。）</p>
           {saved !== null && (
             <p className={`save-toast ${saved < 0 ? 'fail' : ''}`}>{saved < 0 ? '⚠ 存檔失敗（瀏覽器空間不足或禁止存取）' : `✅ 已存到存檔 ${saved + 1}`}</p>
           )}
           {Array.from({ length: SLOT_COUNT }, (_, i) => {
             const s = slots[i];
-            const isCurrent = i === current;
             return (
-              <div key={i} className={`slot ${s ? '' : 'empty'} ${isCurrent ? 'current' : ''}`}>
-                <button type="button" className="slot-main" disabled={isCurrent} onClick={() => save(i)}>
+              <div key={i} className={`slot ${s ? '' : 'empty'}`}>
+                <button type="button" className="slot-main" onClick={() => save(i)}>
                   <span className="slot-no">存檔 {i + 1}</span>
-                  {s ? (
-                    <span className="slot-info">
-                      <span>
-                        <b>
-                          <span className={`diff-tag diff-${s.run.difficulty ?? 'normal'}`}>
-                            {difficultyDef(s.run.difficulty).icon} {difficultyDef(s.run.difficulty).label}
-                          </span>{' '}
-                          {describe(s)}
-                        </b>
-                        <small>{isCurrent ? '目前這局・自動存檔中' : `精神 ${s.run.sanity}｜已交給小桓 ${s.run.given.length} 張｜${formatTime(s.updatedAt)}`}</small>
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="slot-info dim">（空）點這裡存進來</span>
-                  )}
+                  {s ? <SlotInfo save={s} /> : <span className="slot-info dim">（空）點這裡存進來</span>}
                 </button>
                 {confirm === i && (
                   <div className="slot-confirm">
@@ -161,12 +167,6 @@ export function SaveDialog({ run, current, onClose }: { run: RunState; current: 
       </div>
     </div>
   );
-}
-
-interface SlotsProps {
-  mode: 'new' | 'load';
-  onPick: (slot: number, difficulty: Difficulty) => void;
-  onBack: () => void;
 }
 
 /** 開新遊戲時選難度：沒解鎖的顯示鎖頭與條件 */
@@ -198,86 +198,86 @@ export function DifficultyPicker({ value, onChange }: { value: Difficulty; onCha
   );
 }
 
-export function SlotScreen({ mode, onPick, onBack }: SlotsProps) {
-  const [slots, setSlots] = useState(listSlots);
-  const [confirm, setConfirm] = useState<number | null>(null);
+/** 開始遊戲：只選難度。新遊戲會取代「自動存檔」 */
+export function NewGameScreen({ onStart, onBack }: { onStart: (difficulty: Difficulty) => void; onBack: () => void }) {
   const [difficulty, setDifficulty] = useState<Difficulty>('normal');
+  const auto = autoInProgress();
+  return (
+    <div className="page menu-page">
+      <div className="window narrow">
+        <div className="titlebar">
+          <span>✉ 開始遊戲：選擇難度</span>
+          <span className="win-btns"><i /><i /><i /></span>
+        </div>
+        <div className="panel">
+          <DifficultyPicker value={difficulty} onChange={setDifficulty} />
+          {auto && (
+            <p className="new-game-warn">
+              ⚠ 自動存檔裡還有一局沒打完（{difficultyDef(auto.run.difficulty).label}・{describe(auto)}），開始新遊戲會取代它。
+              想留著的話，先回主畫面按「繼續」，在遊戲裡按「📥 存檔」存到一格。
+            </p>
+          )}
+          <div className="new-game-actions">
+            <button type="button" className="btn" onClick={onBack}>← 回主畫面</button>
+            <button type="button" className="btn primary big" onClick={() => onStart(difficulty)}>
+              {auto ? '取代自動存檔，開始 →' : '寄出離職信，開始 →'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  function pick(i: number) {
-    const s = slots[i];
-    if (mode === 'load') {
-      if (s) onPick(i, s.run.difficulty ?? 'normal');
+/** 讀取存檔：自動存檔＋5 格手動存檔 */
+export function LoadScreen({ onPick, onBack }: { onPick: (slot: SlotId) => void; onBack: () => void }) {
+  const [auto, setAuto] = useState(() => loadSlot(AUTO));
+  const [slots, setSlots] = useState(listSlots);
+  const [confirmDelete, setConfirmDelete] = useState<SlotId | null>(null);
+
+  function remove(id: SlotId) {
+    if (confirmDelete !== id) {
+      setConfirmDelete(id);
       return;
     }
-    if (s && confirm !== i) {
-      setConfirm(i);
-      return;
-    }
-    onPick(i, difficulty);
-  }
-
-  function remove(i: number) {
-    deleteSlot(i);
+    deleteSlot(id);
+    setAuto(loadSlot(AUTO));
     setSlots(listSlots());
-    setConfirm(null);
+    setConfirmDelete(null);
   }
+
+  const row = (id: SlotId, label: string, s: SaveData | null) => (
+    <div key={String(id)} className={`slot ${s ? '' : 'empty disabled'} ${id === AUTO ? 'auto' : ''}`}>
+      <button type="button" className="slot-main" disabled={!s} onClick={() => s && onPick(id)}>
+        <span className="slot-no">{label}</span>
+        {s ? <SlotInfo save={s} avatar /> : <span className="slot-info dim">（空）</span>}
+      </button>
+      {s && (
+        <button type="button" className="btn tiny" onClick={() => remove(id)}>
+          🗑 刪除
+        </button>
+      )}
+      {confirmDelete === id && (
+        <div className="slot-confirm">
+          確定要刪除「{label}」嗎？
+          <button type="button" className="btn tiny primary" onClick={() => remove(id)}>刪除</button>
+          <button type="button" className="btn tiny" onClick={() => setConfirmDelete(null)}>取消</button>
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <div className="page menu-page">
       <div className="window narrow">
         <div className="titlebar">
-          <span>{mode === 'new' ? '✉ 開始遊戲：選擇存檔位置' : '📂 讀取存檔'}</span>
+          <span>📂 讀取存檔</span>
           <span className="win-btns"><i /><i /><i /></span>
         </div>
         <div className="panel">
-          {mode === 'new' && (
-            <>
-              <p className="dim">選擇難度：</p>
-              <DifficultyPicker value={difficulty} onChange={setDifficulty} />
-              <p className="dim">選擇存檔位置：</p>
-            </>
-          )}
-          {Array.from({ length: SLOT_COUNT }, (_, i) => {
-            const s = slots[i];
-            const disabled = mode === 'load' && !s;
-            return (
-              <div key={i} className={`slot ${s ? '' : 'empty'} ${disabled ? 'disabled' : ''}`}>
-                <button type="button" className="slot-main" disabled={disabled} onClick={() => pick(i)}>
-                  <span className="slot-no">存檔 {i + 1}</span>
-                  {s ? (
-                    <span className="slot-info">
-                      <PixelSprite sprite={s.run.phase === 'final' || s.run.phase === 'result' ? AVATARS.bot_confident : AVATARS.ying_normal} scale={2} />
-                      <span>
-                        <b>
-                          <span className={`diff-tag diff-${s.run.difficulty ?? 'normal'}`}>
-                            {difficultyDef(s.run.difficulty).icon} {difficultyDef(s.run.difficulty).label}
-                          </span>{' '}
-                          {describe(s)}
-                        </b>
-                        <small>
-                          精神 {s.run.sanity}｜已交給小桓 {s.run.given.length} 張｜{formatTime(s.updatedAt)}
-                        </small>
-                      </span>
-                    </span>
-                  ) : (
-                    <span className="slot-info dim">（空）</span>
-                  )}
-                </button>
-                {s && (
-                  <button type="button" className="btn tiny" onClick={() => remove(i)}>
-                    🗑 刪除
-                  </button>
-                )}
-                {confirm === i && (
-                  <div className="slot-confirm">
-                    這個欄位已有存檔，要覆蓋嗎？
-                    <button type="button" className="btn tiny primary" onClick={() => onPick(i, difficulty)}>覆蓋</button>
-                    <button type="button" className="btn tiny" onClick={() => setConfirm(null)}>取消</button>
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          {row(AUTO, '自動存檔', auto)}
+          <p className="dim slot-note">手動存檔（在遊戲裡按「📥 存檔」存的）：讀取後從那裡接著玩，之後的進度存在「自動存檔」，這一格不會被改掉。</p>
+          {Array.from({ length: SLOT_COUNT }, (_, i) => row(i, `存檔 ${i + 1}`, slots[i]))}
           <button type="button" className="btn" onClick={onBack}>← 回主畫面</button>
         </div>
       </div>

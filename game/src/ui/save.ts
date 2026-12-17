@@ -97,9 +97,14 @@ export interface SaveData {
   run: RunState;
 }
 
+/** 手動存檔的格數（只在遊戲裡按「📥 存檔」才會寫入） */
 export const SLOT_COUNT = 5;
+/** 自動存檔：遊戲進行中一直存在這格；開始新遊戲會取代它 */
+export const AUTO = 'auto';
+/** 存檔位置：手動存檔 0～4，或自動存檔 */
+export type SlotId = number | typeof AUTO;
 const VERSION = 3;
-const key = (slot: number) => `resign-countdown-20.save.${slot}`;
+const key = (slot: SlotId) => `resign-countdown-20.save.${slot}`;
 
 function storage(): Storage | null {
   try {
@@ -109,7 +114,7 @@ function storage(): Storage | null {
   }
 }
 
-export function loadSlot(slot: number, store: Storage | null = storage()): SaveData | null {
+export function loadSlot(slot: SlotId, store: Storage | null = storage()): SaveData | null {
   if (!store) return null;
   try {
     const raw = store.getItem(key(slot));
@@ -122,7 +127,7 @@ export function loadSlot(slot: number, store: Storage | null = storage()): SaveD
   }
 }
 
-export function saveSlot(slot: number, run: RunState, store: Storage | null = storage()): boolean {
+export function saveSlot(slot: SlotId, run: RunState, store: Storage | null = storage()): boolean {
   if (!store) return false;
   try {
     const data: SaveData = { version: VERSION, updatedAt: Date.now(), run };
@@ -133,7 +138,7 @@ export function saveSlot(slot: number, run: RunState, store: Storage | null = st
   }
 }
 
-export function deleteSlot(slot: number, store: Storage | null = storage()) {
+export function deleteSlot(slot: SlotId, store: Storage | null = storage()) {
   store?.removeItem(key(slot));
 }
 
@@ -141,7 +146,34 @@ export function listSlots(store: Storage | null = storage()): (SaveData | null)[
   return Array.from({ length: SLOT_COUNT }, (_, i) => loadSlot(i, store));
 }
 
-/** 最近一次存的、還沒打完的存檔 */
+/** 自動存檔裡還沒打完的一局（主畫面的「繼續」） */
+export function autoInProgress(store: Storage | null = storage()): SaveData | null {
+  const s = loadSlot(AUTO, store);
+  return s && s.run.phase !== 'result' ? s : null;
+}
+
+/** 有沒有任何存檔（自動或手動） */
+export function hasAnySave(store: Storage | null = storage()): boolean {
+  return !!loadSlot(AUTO, store) || listSlots(store).some(Boolean);
+}
+
+/**
+ * 舊版存檔沒有「自動存檔」：把最近一次還沒打完的那格複製一份當作自動存檔，
+ * 原本 5 格保留下來變成手動存檔。
+ */
+export function migrateToAuto(store: Storage | null = storage()) {
+  if (!store || loadSlot(AUTO, store)) return;
+  const latest = latestInProgress(store);
+  if (latest === null) return;
+  const s = loadSlot(latest, store)!;
+  try {
+    store.setItem(key(AUTO), JSON.stringify(s));
+  } catch {
+    // 存不了就算了
+  }
+}
+
+/** 手動存檔裡最近一次存的、還沒打完的一格 */
 export function latestInProgress(store: Storage | null = storage()): number | null {
   let best: number | null = null;
   let bestTime = -1;
