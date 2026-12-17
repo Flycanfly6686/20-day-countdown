@@ -3067,3 +3067,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .shred-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
 .pool.shred-chores { padding-top: 24px; }
 .shred-group + .pool { padding-top: 24px; }
+
+/* 牌組依稀有度分區（交接、碎紙機） */
+.deck-group { margin-top: 6px; }
+.deck-group-title { margin: 10px 0 0; font-size: 15px; }
+.deck-group-legendary .deck-group-title { color: #b88500; }
+.deck-group-epic .deck-group-title { color: #8b3fd9; }
+.deck-group-rare .deck-group-title { color: #2f6fd6; }
+.deck-group-chore .deck-group-title { color: #a0522d; }
+.deck-group-hint { color: #a0522d; }
+/* 選起來的牌會浮起 14px，上面留空間不蓋到標題 */
+.deck-group .pool { padding-top: 22px; }
+.deck-group-chore .pool { background: #fff4d6; border: 2px dashed #c9a64b; padding: 22px 8px 8px; }

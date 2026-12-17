@@ -5,6 +5,7 @@ import { getCard } from '../engine/combat';
 import { getEvent, type EventEffect } from '../engine/events';
 import { isChore, LUNCH_HEAL, MAX_SANITY, MIN_DECK, SHRED_MAX } from '../engine/run';
 import { CardView } from './CardView';
+import { DeckGroups } from './DeckGroups';
 import { MonthGrid } from './Calendar';
 import { PixelSprite } from './PixelSprite';
 import type { RunState } from './save';
@@ -154,10 +155,6 @@ export function ShredScreen({ run, onShred }: { run: RunState; onShred: (picked:
       />
     );
   };
-  // 雜事排最前面；onShred 仍然用牌組裡原本的位置
-  const entries = run.deck.map((id, i) => ({ id, i }));
-  const chores = entries.filter((e) => isChore(e.id));
-  const others = entries.filter((e) => !isChore(e.id));
   return (
     <div className="window">
       <Bar title="🗑 碎紙機" />
@@ -175,18 +172,8 @@ export function ShredScreen({ run, onShred }: { run: RunState; onShred: (picked:
           </button>
           <span className="dim">已選 {picked.length}／{limit}</span>
         </div>
-        {chores.length > 0 && (
-          <>
-            <h3 className="shred-group chores">📎 雜事 {chores.length} 張：建議先丟</h3>
-            <div className="pool shred-chores">
-              {chores.map(card)}
-            </div>
-            <h3 className="shred-group">其他牌</h3>
-          </>
-        )}
-        <div className="pool">
-          {others.map(card)}
-        </div>
+        {/* 雜事排最前面，其他依稀有度分區；onShred 仍然用牌組裡原本的位置 */}
+        <DeckGroups deck={run.deck} render={card} choresFirst choreHint="建議先丟" />
       </div>
     </div>
   );

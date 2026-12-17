@@ -30,6 +30,7 @@ import { BrawlView } from './BrawlView';
 import { Calendar } from './Calendar';
 import { CardView } from './CardView';
 import { CombatView } from './CombatView';
+import { DeckGroups } from './DeckGroups';
 import { Bar, countLabel, EventScreen, LunchScreen, MapScreen, ShredScreen, Speaker } from './DayScreens';
 import {
   afterBattle,
@@ -355,8 +356,9 @@ function Game({ initial }: { initial?: RunState }) {
               </button>
             </div>
             <p className="dim">點選要交給小桓的牌（你的牌組，共 {deck.length} 張）：</p>
-            <div className="pool">
-              {deck.map((id, i) => (
+            <DeckGroups
+              deck={deck}
+              render={({ id, i }) => (
                 <CardView
                   key={i}
                   card={getCard(id)}
@@ -364,8 +366,8 @@ function Game({ initial }: { initial?: RunState }) {
                   footer={picked.has(i) ? '✔ 交給小桓' : isChore(id) ? `🗑 甩給小桓 +${formatPct(cardHandover(id))}%` : `📦 交給小桓 +${formatPct(cardHandover(id))}%`}
                   onClick={() => togglePick(i)}
                 />
-              ))}
-            </div>
+              )}
+            />
           </div>
         </div>
       </div>
@@ -438,11 +440,12 @@ function Game({ initial }: { initial?: RunState }) {
                     {picked.size === 0 ? '不交了，關掉 Slack' : `傳出 ${picked.size} 張`} →
                   </button>
                 </div>
-                <div className="pool">
-                  {deck.map((id, i) => (
+                <DeckGroups
+                  deck={deck}
+                  render={({ id, i }) => (
                     <CardView key={i} card={getCard(id)} selected={picked.has(i)} footer={picked.has(i) ? '✔ 傳給小桓' : undefined} onClick={() => togglePick(i)} />
-                  ))}
-                </div>
+                  )}
+                />
               </>
             )}
 
