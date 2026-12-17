@@ -2127,7 +2127,7 @@ hr {
   width: 100%;
   height: auto;
   image-rendering: pixelated;
-  cursor: crosshair;
+  cursor: default;
 }
 
 .brawl-stage.hallu {
@@ -3079,3 +3079,49 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* 選起來的牌會浮起 14px，上面留空間不蓋到標題 */
 .deck-group .pool { padding-top: 22px; }
 .deck-group-chore .pool { background: #fff4d6; border: 2px dashed #c9a64b; padding: 22px 8px 8px; }
+
+/* 驗收戰：國軍登場橫幅 */
+.boss-intro {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 22px 12px 14px;
+  background: #2c3520;
+  color: #f2ead6;
+  border: 4px solid var(--ink);
+  box-shadow: 0 0 0 3px #d9c27a, 6px 6px 0 3px var(--ink);
+  pointer-events: none;
+  z-index: 6;
+  animation: boss-intro 2.8s steps(14) forwards;
+}
+.boss-intro > div { display: flex; flex-direction: column; gap: 4px; line-height: 1.3; }
+.boss-intro small { color: #d9c27a; letter-spacing: 2px; }
+.boss-intro b { font-size: 24px; color: #ffd34d; text-shadow: 2px 2px 0 var(--ink); }
+.boss-intro span { font-size: 14px; }
+@keyframes boss-intro {
+  0% { transform: translate(-150%, -50%); opacity: 0; }
+  12% { transform: translate(-50%, -50%); opacity: 1; }
+  85% { transform: translate(-50%, -50%); opacity: 1; }
+  100% { transform: translate(60%, -50%); opacity: 0; }
+}
+@media (max-width: 700px), (max-height: 500px) {
+  .boss-intro { gap: 8px; padding: 8px 12px 8px 8px; }
+  .boss-intro svg { width: 56px; height: 56px; }
+  .boss-intro b { font-size: 17px; }
+  .boss-intro span { font-size: 12px; }
+}
+
+/* 驗收大亂鬥 DEMO */
+.demo h3 { margin: 14px 0 6px; font-size: 16px; }
+.demo-cast { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px 0 10px; }
+.demo-vs { font-size: 28px; color: #c8402f; text-shadow: 2px 2px 0 var(--ink); }
+.demo-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.demo-go { margin: 16px 0 8px; width: 100%; }
+.demo-result { font-weight: bold; }
+.demo-result.won { color: #2f7a4b; }
+.demo-result.lost { color: #b8442f; }
+.demo-foot { margin-top: 10px; text-align: center; }

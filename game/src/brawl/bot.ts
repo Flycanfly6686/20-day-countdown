@@ -19,7 +19,13 @@ export function botInput(s: BrawlState, skill: number) {
     fx += (g.x - s.x) * 0.001;
     fy += (g.y - s.y) * 0.001;
   }
-  return { mx: s.x + fx * 400, my: s.y + fy * 400 };
+  // 換算成方向：和以前「往目標點走、每格最多走 speed×dt」的移動量相同（模擬固定 1/30 秒一格）
+  const tx = fx * 400;
+  const ty = fy * 400;
+  const d = Math.hypot(tx, ty);
+  if (d <= 3) return { dx: 0, dy: 0 };
+  const k = Math.min(1, d / ((s.stats.speed * s.speedMult) / 30)) / d;
+  return { dx: tx * k, dy: ty * k };
 }
 
 /** 自動打一場，回傳結束時的狀態 */

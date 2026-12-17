@@ -14,7 +14,7 @@ import {
 } from './brawl';
 
 const NO_TRAITS = { meetings: 0, articles: 0, approvals: 0 };
-const still = (s: BrawlState) => ({ mx: s.x, my: s.y });
+const still = (_s: BrawlState) => ({ dx: 0, dy: 0 });
 
 /** 跑到指定秒數；升級一律選第一個、閃回直接套用、無敵（只測流程） */
 function runUntil(s: BrawlState, seconds: number) {
@@ -117,7 +117,55 @@ describe('驗收大亂鬥流程', () => {
   it('需求變更被打倒會分裂成三個小需求', () => {
     const s = createBrawl(xiaohuanStats(50, NO_TRAITS), 7);
     s.enemies.push({ id: 999, kind: 'elite', x: 100, y: 100, r: 22, hp: 0, maxHp: 30, speed: 0, dmg: 0, label: '需求變更', flash: 0, orbitCd: 0 });
-    step(s, { mx: 800, my: 400 }, 1 / 30);
+    step(s, { dx: 1, dy: 0 }, 1 / 30);
     expect(s.enemies.filter((e) => e.kind === 'small').length).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('方向操作（搖桿／WASD）', () => {
+  const fresh = () => {
+    const s = createBrawl(xiaohuanStats(50, NO_TRAITS), 11);
+    s.enemies = [];
+    return s;
+  };
+
+  it('照方向移動，斜走不會比較快，放開就停', () => {
+    const a = fresh();
+    const x0 = a.x;
+    step(a, { dx: 1, dy: 0 }, 0.05);
+    const straight = a.x - x0;
+    expect(straight).toBeCloseTo(a.stats.speed * 0.05, 5);
+    const b = fresh();
+    const p0 = { x: b.x, y: b.y };
+    step(b, { dx: 1, dy: 1 }, 0.05);
+    expect(Math.hypot(b.x - p0.x, b.y - p0.y)).toBeCloseTo(straight, 5);
+    const c = fresh();
+    const p1 = { x: c.x, y: c.y };
+    step(c, { dx: 0, dy: 0 }, 0.05);
+    expect([c.x, c.y]).toEqual([p1.x, p1.y]);
+  });
+
+  it('搖桿推一半就走一半速度；幻覺「方向顛倒」會反過來', () => {
+    const a = fresh();
+    const x0 = a.x;
+    step(a, { dx: 0.5, dy: 0 }, 0.05);
+    expect(a.x - x0).toBeCloseTo(a.stats.speed * 0.025, 5);
+    const b = fresh();
+    b.hallu = { kind: 'invert', left: 3 };
+    const x1 = b.x;
+    step(b, { dx: 1, dy: 0 }, 0.05);
+    expect(b.x).toBeLessThan(x1);
+  });
+});
+
+describe('DEMO：直接打國軍', () => {
+  it('跳到 Boss 前 3 秒、先升級，3 秒後國軍登場', async () => {
+    const { skipToBoss } = await import('./brawl');
+    const s = createBrawl(xiaohuanStats(50, NO_TRAITS), 21);
+    skipToBoss(s, 6);
+    expect(s.level).toBe(7);
+    expect(Object.values(s.upgrades).reduce((a, b) => a + (b ?? 0), 0)).toBe(6);
+    runUntil(s, PHASE_BOSS + 0.5);
+    expect(bossOf(s)?.label).toBe('國軍');
   });
 });

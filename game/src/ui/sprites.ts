@@ -25,6 +25,11 @@ export const PALETTE: Record<string, string> = {
   d: '#8e6fa8', // 黑眼圈
   n: '#2b2f36',
   D: '#24407a', // 當機藍
+  a: '#4b5d32', // 軍綠
+  A: '#7f9150', // 迷彩亮
+  u: '#2c3520', // 迷彩暗
+  l: '#d9c27a', // 便利貼陰影
+  L: '#fff1a8', // 便利貼
 };
 
 import { expressionAvatars } from './expressions';
@@ -206,7 +211,7 @@ export const AVATARS: Record<string, Sprite> = {
     '.oooooooooooooo.',
     '.oooooooooooooo.',
   ],
-  // 客戶（驗收窗口）
+  // 客戶（舊版，驗收戰改用 BRAWL_ART.guojun）
   // 福利札（PM）：眼鏡、抱著甘特圖
   fuli: [
     E,
@@ -1601,6 +1606,183 @@ export const MEMORY_ICONS: Record<string, Sprite> = {
     '.kwwwwwwwwwwwwk.',
     '.kwwwwwwwwwwwwk.',
     '.kkkkkkk...kkk..',
+    '................',
+    '................',
+    '................',
+  ],
+};
+
+// ---------- 驗收大亂鬥 ----------
+
+/** 驗收大亂鬥用的像素圖（客戶「國軍」、需求單、子彈、道具） */
+export const BRAWL_ART: Record<string, Sprite> = {
+  // 客戶・國軍：鋼盔、迷彩服、臂章
+  guojun: [
+    '................',
+    '.....aaaaaa.....',
+    '....aAaauaAa....',
+    '...aauaaAaaua...',
+    '..kaaaaaaaaaak..',
+    '..kkkkkkkkkkkk..',
+    '...ssssssssss...',
+    '...skksssskks...',
+    '...ssessssess...',
+    '...ssssssssss...',
+    '....sskkkkss....',
+    '.....ssssss.....',
+    '..aaAauaauaAaa..',
+    '.aauaaAyyAaauaa.',
+    '.aAaauaaaauaaAa.',
+    '.auaaAaaaaAaaua.',
+  ],
+  // 國軍：被打到（驚訝）
+  guojun_hit: [
+    '................',
+    '.....aaaaaa.....',
+    '....aAaauaAa....',
+    '...aauaaAaaua...',
+    '..kaaaaaaaaaak..',
+    '..kkkkkkkkkkkk..',
+    '...ssssssssss...',
+    '...sksssssskk...',
+    '...swesssswes...',
+    '...ssssssssss...',
+    '.....skkkks.....',
+    '.....skmmks.....',
+    '..aaAauaauaAaa..',
+    '.aauaaAyyAaauaa.',
+    '.aAaauaaaauaaAa.',
+    '.auaaAaaaaAaaua.',
+  ],
+  // 小需求：便利貼
+  note: [
+    '................',
+    '................',
+    '..kkkkkkkkkkkk..',
+    '..kLLLLLLLLLLk..',
+    '..kLLLLLLLLLLk..',
+    '..kLkkkkkkkLLk..',
+    '..kLLLLLLLLLLk..',
+    '..kLkkkkkkLLLk..',
+    '..kLLLLLLLLLLk..',
+    '..kLkkkkkLLLLk..',
+    '..kLLLLLLLLLLk..',
+    '..kLLLLLLLLlkk..',
+    '..kLLLLLLLLlk...',
+    '..kkkkkkkkkk....',
+    '................',
+    '................',
+  ],
+  // 需求變更：蓋紅章的文件
+  change: [
+    '................',
+    '..kkkkkkkkk.....',
+    '..kwwwwwwwkk....',
+    '..kwkkkkwwGkk...',
+    '..kwwwwwwwGGk...',
+    '..kwkkkkkkwwk...',
+    '..kwwwwwwwwwk...',
+    '..kwkkkkkkkwk...',
+    '..kwwwrrrrrwk...',
+    '..kwwrwwwwrrk...',
+    '..kwwrwrrwwrk...',
+    '..kwwrwwwwrrk...',
+    '..kwwwrrrrrwk...',
+    '..kwwwwwwwwwk...',
+    '..kkkkkkkkkkk...',
+    '................',
+  ],
+  // 小桓的郵件
+  mail: [
+    '................',
+    '................',
+    '................',
+    '................',
+    '.kkkkkkkkkkkkkk.',
+    '.kwwwwwwwwwwwwk.',
+    '.kBwwwwwwwwwwBk.',
+    '.kwBBwwwwwwBBwk.',
+    '.kwwwBBwwBBwwwk.',
+    '.kwwwwwBBwwwwwk.',
+    '.kwwwwwwwwwwwwk.',
+    '.kwwwwwwwwwwwwk.',
+    '.kkkkkkkkkkkkkk.',
+    '................',
+    '................',
+    '................',
+  ],
+  // 客戶的追問：紅色驚嘆號對話框
+  ask: [
+    '................',
+    '................',
+    '...kkkkkkkkkk...',
+    '..krrrrrrrrrrk..',
+    '..krrrrwwrrrrk..',
+    '..krrrrwwrrrrk..',
+    '..krrrrwwrrrrk..',
+    '..krrrrwwrrrrk..',
+    '..krrrrrrrrrrk..',
+    '..krrrrwwrrrrk..',
+    '..krrrrrrrrrrk..',
+    '...kkrrkkkkkk...',
+    '....krrk........',
+    '....kkk.........',
+    '................',
+    '................',
+  ],
+  // 經驗：交接文件
+  doc: [
+    '................',
+    '................',
+    '....kkkkkk......',
+    '....kwwwwkk.....',
+    '....kwkkwQQk....',
+    '....kwwwwwwk....',
+    '....kwkkkkwk....',
+    '....kwwwwwwk....',
+    '....kwkkkkwk....',
+    '....kwwwwwwk....',
+    '....kQQQQQQk....',
+    '....kkkkkkkk....',
+    '................',
+    '................',
+    '................',
+    '................',
+  ],
+  // 大經驗：金色資料夾
+  folder: [
+    '................',
+    '................',
+    '...kkkkk........',
+    '..kyyyyyk.......',
+    '..kyyyyyykkkkk..',
+    '..kooooooooook..',
+    '..kyyyyyyyyyyk..',
+    '..kyyyyyyyyyyk..',
+    '..kyyyyyyyyyyk..',
+    '..kyyyyyyyyyyk..',
+    '..kooooooooook..',
+    '..kkkkkkkkkkkk..',
+    '................',
+    '................',
+    '................',
+    '................',
+  ],
+  // 會議通知：月曆
+  meeting: [
+    '................',
+    '................',
+    '...kkkkkkkkkk...',
+    '...krrrrrrrrk...',
+    '...krkrrrrkrk...',
+    '...kwwwwwwwwk...',
+    '...kwkwkwkwwk...',
+    '...kwwwwwwwwk...',
+    '...kwkwkwkwwk...',
+    '...kwwwwwwwwk...',
+    '...kkkkkkkkkk...',
+    '................',
+    '................',
     '................',
     '................',
     '................',

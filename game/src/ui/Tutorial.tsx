@@ -74,9 +74,9 @@ export const TUTORIALS: Record<TutorialId, { name: string; steps: TutorialStep[]
   brawl: {
     name: '驗收大亂鬥',
     steps: [
-      { title: '最後一次幫它', text: '驗收是即時動作戰。移動滑鼠，小桓會跟著游標走，郵件會自動發射。' },
+      { title: '最後一次幫它', text: '驗收是即時動作戰。用 WASD／方向鍵移動小桓（手機按住畫面會出現搖桿），郵件會自動發射。' },
       { target: '.brawl-hud', title: '上方資訊', text: '小桓的版本與穩定度（血量）、等級與經驗、目前的流程階段。穩定度歸零就失敗，可以重試一次。' },
-      { target: '.brawl-stage', title: '戰場', text: '躲開需求、撿經驗升級。約 2 分鐘後客戶的「驗收窗口」登場，打倒它就通過。按 Esc 暫停。' },
+      { target: '.brawl-stage', title: '戰場', text: '躲開需求、撿經驗升級。約 2 分鐘後客戶「國軍」登場，打倒他就通過。按 Esc 暫停。' },
     ],
   },
 };

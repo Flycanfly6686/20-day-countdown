@@ -243,7 +243,7 @@ function Game({ initial }: { initial?: RunState }) {
               <li>每天選一個行程：例行公事、🔥 臨時需求、☕ 茶水間、🍱 午休、📦 交接會議。週一固定上班，週五是 Boss。</li>
               <li>戰鬥時<b>把牌往上拖曳打出</b>，需要目標的牌拖到工作上。打完會<b>下班抽卡</b>。</li>
               <li>週五 Boss 打完、或選了「交接會議」時，可以把牌<b>交給小桓</b>。交接 % 決定小桓的版本與能力。</li>
-              <li>第 20 天是驗收大亂鬥：<b>用滑鼠帶著小桓</b>閃開客戶的需求、打倒客戶。</li>
+              <li>第 20 天是驗收大亂鬥：<b>用 WASD／方向鍵（手機用搖桿）帶著小桓</b>閃開客戶的需求、打倒客戶「國軍」。</li>
             </ol>
             <p className="dim">
               交得多，小桓越強；但你交出去的牌，自己就用不到了。精神歸零就提前崩潰。交接 ≥ {HIGH_HANDOVER}% 且驗收通過，才能好好離開。
@@ -456,7 +456,7 @@ function Game({ initial }: { initial?: RunState }) {
                 <div className="reminder">
                   <h3>📢 明天第 {TOTAL_DAYS} 天：交接驗收</h3>
                   <ul>
-                    <li>驗收是<b>即時動作戰</b>：移動滑鼠，帶著小桓閃開客戶的需求，郵件會自動發射。</li>
+                    <li>驗收是<b>即時動作戰</b>：用 WASD／方向鍵（手機按住畫面出現搖桿）帶著小桓閃開客戶的需求，郵件會自動發射。</li>
                     <li>撐過約 {PHASE_BOSS / 60} 分鐘後客戶 Boss 登場，打倒它就通過。失敗可以重試一次。</li>
                     <li>交接 % 決定小桓的版本：現在是 <b>{stats.version}</b>（穩定度 {stats.maxHp}、幻覺約每 {Math.round(stats.halluEvery)} 秒一次）。你交出的雜事 {choresGiven} 張會變成壞習慣。</li>
                     <li>結局：驗收通過且交接 ≥ {HIGH_HANDOVER}% 才能好好離開。</li>

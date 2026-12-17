@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './ui/App';
+import { BrawlDemo } from './ui/BrawlDemo';
 import './ui/styles.css';
 
 declare global {
@@ -13,7 +14,8 @@ declare global {
 window.__boot?.js();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    {/* 網址加 ?demo：直接試玩驗收大亂鬥 */}
+    {new URLSearchParams(location.search).has('demo') ? <BrawlDemo /> : <App />}
   </StrictMode>,
 );
 

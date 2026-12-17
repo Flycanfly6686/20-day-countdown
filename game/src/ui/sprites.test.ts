@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import cards from '../data/cards.json';
-import { AVATARS, CARD_ART, MEMORY_ICONS, PALETTE } from './sprites';
+import { AVATARS, BRAWL_ART, CARD_ART, MEMORY_ICONS, PALETTE } from './sprites';
 
 describe('sprites', () => {
-  const all = { ...AVATARS, ...CARD_ART, ...MEMORY_ICONS };
+  const all = { ...AVATARS, ...CARD_ART, ...MEMORY_ICONS, ...BRAWL_ART };
   for (const [name, sprite] of Object.entries(all)) {
     it(`${name} 是 16×16，且只用色盤裡的顏色`, () => {
       expect(sprite).toHaveLength(16);

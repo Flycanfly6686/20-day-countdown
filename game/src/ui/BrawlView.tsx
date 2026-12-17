@@ -12,12 +12,13 @@ import {
   W,
   type BrawlState,
   type BrawlStats,
-  type Enemy,
+  type Input,
 } from '../brawl/brawl';
 import { SCENES } from '../story/scenes';
 import { play } from './audio';
 import { PixelSprite } from './PixelSprite';
-import { AVATARS, CARD_ART, PALETTE, type Sprite } from './sprites';
+import { createFx, render, updateFx, type Fx } from './brawlRender';
+import { AVATARS, BRAWL_ART, CARD_ART, type Sprite } from './sprites';
 import { StoryScene } from './StoryScene';
 
 interface Props {
@@ -25,80 +26,51 @@ interface Props {
   onFinish: (won: boolean) => void;
   /** 驗收中觸發了回憶（閃回） */
   onMemory: (id: string) => void;
+  /** 建立戰鬥後再調整（DEMO 直接打 Boss 用）；重試時也會套用 */
+  setup?: (s: BrawlState) => void;
 }
 
 type Overlay = 'start' | 'paused' | null;
 
-// 把 16×16 像素圖先畫到小畫布，之後放大貼上
-const spriteCache = new Map<Sprite, HTMLCanvasElement>();
-function spriteCanvas(sprite: Sprite): HTMLCanvasElement {
-  let c = spriteCache.get(sprite);
-  if (c) return c;
-  c = document.createElement('canvas');
-  c.width = 16;
-  c.height = 16;
-  const ctx = c.getContext('2d')!;
-  sprite.forEach((row, y) => {
-    for (let x = 0; x < row.length; x++) {
-      const ch = row[x];
-      if (ch === '.') continue;
-      ctx.fillStyle = PALETTE[ch];
-      ctx.fillRect(x, y, 1, 1);
+/** 浮動搖桿推到底的距離（螢幕 px） */
+const STICK_R = 44;
+/** 推不到這個比例就當作沒推（避免手指微抖） */
+const STICK_DEAD = 0.15;
+
+const KEY_DIR: Record<string, [number, number]> = {
+  KeyW: [0, -1],
+  ArrowUp: [0, -1],
+  KeyS: [0, 1],
+  ArrowDown: [0, 1],
+  KeyA: [-1, 0],
+  ArrowLeft: [-1, 0],
+  KeyD: [1, 0],
+  ArrowRight: [1, 0],
+};
+
+/** 鍵盤方向：同時按兩個方向就斜走（長度一樣是 1） */
+export function keyboardInput(keys: Set<string>): Input {
+  let dx = 0;
+  let dy = 0;
+  for (const k of keys) {
+    const d = KEY_DIR[k];
+    if (d) {
+      dx += d[0];
+      dy += d[1];
     }
-  });
-  spriteCache.set(sprite, c);
-  return c;
-}
-
-function drawSprite(ctx: CanvasRenderingContext2D, sprite: Sprite, cx: number, cy: number, size: number) {
-  ctx.drawImage(spriteCanvas(sprite), Math.round(cx - size / 2), Math.round(cy - size / 2), size, size);
-}
-
-const FONT = "'Cubic 11', 'Microsoft JhengHei', monospace";
-/** 觸控時小桓停在手指上方多少 px（畫面座標），才不會被手指擋住 */
-const TOUCH_LIFT = 56;
-
-function drawText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, color: string, size = 14) {
-  ctx.font = `${size}px ${FONT}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = '#1d1d26';
-  ctx.strokeText(text, x, y);
-  ctx.fillStyle = color;
-  ctx.fillText(text, x, y);
-}
-
-function drawEnemy(ctx: CanvasRenderingContext2D, e: Enemy) {
-  if (e.kind === 'boss') {
-    drawSprite(ctx, AVATARS.client, e.x, e.y, 96);
-    if (e.flash > 0) {
-      ctx.fillStyle = 'rgba(255,255,255,0.35)';
-      ctx.fillRect(e.x - 48, e.y - 48, 96, 96);
-    }
-    drawText(ctx, '客戶・驗收窗口', e.x, e.y - 60, '#ffd34d', 14);
-    return;
   }
-  const size = e.kind === 'elite' ? 14 : 12;
-  ctx.font = `${size}px ${FONT}`;
-  const w = ctx.measureText(e.label).width + 12;
-  const h = size + 10;
-  const x = Math.round(e.x - w / 2);
-  const y = Math.round(e.y - h / 2);
-  ctx.globalAlpha = e.kind === 'fake' ? 0.55 : 1;
-  ctx.fillStyle = '#1d1d26';
-  ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
-  ctx.fillStyle = e.flash > 0 ? '#ffd34d' : e.kind === 'elite' ? '#f5a35f' : e.kind === 'fake' ? '#c3a6ef' : '#ffffff';
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = '#1d1d26';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(e.label, e.x, e.y + 1);
-  if (e.kind === 'elite') {
-    ctx.fillStyle = '#c8402f';
-    ctx.fillRect(x, y + h + 3, w * Math.max(0, e.hp / e.maxHp), 3);
-  }
-  ctx.globalAlpha = 1;
+  const len = Math.hypot(dx, dy);
+  return len > 0 ? { dx: dx / len, dy: dy / len } : { dx: 0, dy: 0 };
+}
+
+/** 搖桿方向：手指離起點的距離換成 0～1，太小當作沒推 */
+export function stickInput(ox: number, oy: number, x: number, y: number, r = STICK_R): Input {
+  const dx = x - ox;
+  const dy = y - oy;
+  const len = Math.hypot(dx, dy);
+  if (len < r * STICK_DEAD) return { dx: 0, dy: 0 };
+  const k = Math.min(len, r) / r / len;
+  return { dx: dx * k, dy: dy * k };
 }
 
 function botFace(s: BrawlState): Sprite {
@@ -108,82 +80,21 @@ function botFace(s: BrawlState): Sprite {
   return AVATARS.bot_confident;
 }
 
-function render(ctx: CanvasRenderingContext2D, s: BrawlState) {
-  ctx.imageSmoothingEnabled = false;
-  // 會議室地板
-  ctx.fillStyle = '#6f7682';
-  ctx.fillRect(0, 0, W, H);
-  ctx.fillStyle = '#656b77';
-  for (let x = 0; x < W; x += 48) ctx.fillRect(x, 0, 2, H);
-  for (let y = 0; y < H; y += 48) ctx.fillRect(0, y, W, 2);
-
-  // 王老大坐在角落旁觀
-  drawSprite(ctx, AVATARS.wang, s.wang.x, s.wang.y, 48);
-  drawText(ctx, '王老大（旁觀）', s.wang.x - 10, s.wang.y - 34, '#ffffff', 11);
-
-  for (const g of s.gems) {
-    ctx.fillStyle = g.v > 1 ? '#ffd34d' : '#8fd3a8';
-    ctx.fillRect(Math.round(g.x - 4), Math.round(g.y - 4), 8, 8);
-    ctx.fillStyle = '#1d1d26';
-    ctx.fillRect(Math.round(g.x - 1), Math.round(g.y - 1), 2, 2);
-  }
-
-  for (const e of s.enemies) drawEnemy(ctx, e);
-
-  // 批次處理的震波
-  if (s.pulseFx > 0) {
-    ctx.strokeStyle = 'rgba(255, 211, 77, 0.9)';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, (90 + 25 * s.pulseLevel) * (1 - s.pulseFx / 0.3 / 2), 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
-  // 會議通知
-  for (let i = 0; i < s.orbiters; i++) {
-    const a = s.orbitAngle + (i / s.orbiters) * Math.PI * 2;
-    const ox = s.x + Math.cos(a) * 72;
-    const oy = s.y + Math.sin(a) * 72;
-    ctx.fillStyle = '#1d1d26';
-    ctx.fillRect(ox - 8, oy - 8, 16, 16);
-    ctx.fillStyle = '#f2c230';
-    ctx.fillRect(ox - 6, oy - 6, 12, 12);
-  }
-
-  // 郵件
-  for (const b of s.bullets) {
-    const w = b.r * 2;
-    const h = Math.round(b.r * 1.4);
-    ctx.fillStyle = b.toWang ? '#ff8ad8' : '#3b74c4';
-    ctx.fillRect(Math.round(b.x - w / 2) - 1, Math.round(b.y - h / 2) - 1, w + 2, h + 2);
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(Math.round(b.x - w / 2), Math.round(b.y - h / 2), w, h);
-  }
-  for (const b of s.enemyBullets) {
-    ctx.fillStyle = '#1d1d26';
-    ctx.fillRect(Math.round(b.x - 5), Math.round(b.y - 5), 10, 10);
-    ctx.fillStyle = '#ff5b4a';
-    ctx.fillRect(Math.round(b.x - 4), Math.round(b.y - 4), 8, 8);
-  }
-
-  // 小桓
-  const blink = s.invuln > 0 && Math.floor(s.t * 12) % 2 === 0;
-  if (!blink) drawSprite(ctx, botFace(s), s.x, s.y, 48);
-  if (s.shieldReady) {
-    ctx.strokeStyle = '#8fd3a8';
-    ctx.lineWidth = 3;
-    ctx.strokeRect(s.x - 30, s.y - 30, 60, 60);
-  }
-  if (s.meetingLeft > 0) drawText(ctx, '開會中…', s.x, s.y - 36, '#c3a6ef', 12);
-
-  for (const p of s.popups) drawText(ctx, p.text, p.x, p.y, p.color, 16);
-}
-
-/** 驗收大亂鬥：滑鼠帶著小桓走，攻擊自動發射 */
-export function BrawlView({ stats, onFinish, onMemory }: Props) {
+/** 驗收大亂鬥：WASD／方向鍵或浮動搖桿移動，攻擊自動發射 */
+export function BrawlView({ stats, onFinish, onMemory, setup }: Props) {
+  const fresh = () => {
+    const b = createBrawl(stats, Date.now() % 1_000_000);
+    setup?.(b);
+    return b;
+  };
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const stateRef = useRef<BrawlState>(createBrawl(stats, Date.now() % 1_000_000));
-  const mouse = useRef({ mx: W / 2, my: H / 2 });
+  const [initial] = useState(fresh);
+  const stateRef = useRef<BrawlState>(initial);
+  const keys = useRef(new Set<string>());
+  /** 搖桿：起點與目前手指位置（螢幕座標） */
+  const stick = useRef<{ id: number; ox: number; oy: number; x: number; y: number } | null>(null);
+  const fxRef = useRef<Fx>(createFx(stateRef.current));
+  const [bossIntro, setBossIntro] = useState(false);
   const [overlay, setOverlay] = useState<Overlay>('start');
   const overlayRef = useRef<Overlay>('start');
   const [, setTick] = useState(0);
@@ -202,16 +113,36 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
       const s = stateRef.current;
       const before = { choices: s.choices, flash: s.flashbackPending, status: s.status };
       const snap = { kills: s.kills, hp: s.hp, bullets: s.bullets.length, boss: s.bossSpawned, hallu: s.hallu };
-      if (overlayRef.current === null) step(s, mouse.current, dt);
+      const running = overlayRef.current === null;
+      const st = stick.current;
+      const input = st ? stickInput(st.ox, st.oy, st.x, st.y) : keyboardInput(keys.current);
+      if (running) step(s, input, dt);
       if (s.bullets.length > snap.bullets) play('shoot');
       if (s.kills > snap.kills) play('pop');
       if (s.hp < snap.hp) play('hurt');
-      if (!snap.boss && s.bossSpawned) play('boss');
+      if (!snap.boss && s.bossSpawned) {
+        play('boss');
+        setBossIntro(true);
+        setTimeout(() => setBossIntro(false), 2800);
+      }
       if (!snap.hallu && s.hallu) play('glitch');
       if (!before.choices && s.choices) play('levelup');
       if (before.status === 'playing' && s.status !== 'playing') play(s.status === 'won' ? 'win' : 'lose');
       const ctx = canvasRef.current?.getContext('2d');
-      if (ctx) render(ctx, s);
+      const fx = fxRef.current;
+      updateFx(fx, s, Math.min(dt, 0.05), running && !s.choices && !s.flashbackPending);
+      fx.stick = null;
+      const canvas = canvasRef.current;
+      if (st && canvas) {
+        // 螢幕座標換成畫布座標，畫出搖桿
+        const rect = canvas.getBoundingClientRect();
+        const k = W / rect.width;
+        const v = stickInput(st.ox, st.oy, st.x, st.y);
+        const ox = (st.ox - rect.left) * k;
+        const oy = (st.oy - rect.top) * k;
+        fx.stick = { ox, oy, kx: ox + v.dx * STICK_R * k, ky: oy + v.dy * STICK_R * k, r: STICK_R * k };
+      }
+      if (ctx) render(ctx, s, botFace(s), fx);
       // HUD 每 0.1 秒更新一次；狀態有變化時立刻更新
       if (now - hudAt > 100 || before.choices !== s.choices || before.flash !== s.flashbackPending || before.status !== s.status) {
         hudAt = now;
@@ -227,27 +158,46 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setOverlay((o) => (o === null ? 'paused' : o === 'paused' ? null : o));
+      if (KEY_DIR[e.code]) {
+        keys.current.add(e.code);
+        e.preventDefault(); // 方向鍵不要捲動頁面
+      }
     };
+    const onKeyUp = (e: KeyboardEvent) => keys.current.delete(e.code);
+    // 切走視窗時放開所有按鍵，免得回來後小桓自己一直走
+    const onBlur = () => keys.current.clear();
     const onHide = () => {
       if (document.hidden) setOverlay((o) => (o === null ? 'paused' : o));
     };
     window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKeyUp);
+    window.addEventListener('blur', onBlur);
     document.addEventListener('visibilitychange', onHide);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKeyUp);
+      window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onHide);
     };
   }, []);
 
+  // 浮動搖桿：手指按下的地方就是搖桿中心（滑鼠不控制移動，電腦用鍵盤）
+  function onPointerDown(e: ReactPointerEvent<HTMLCanvasElement>) {
+    if (e.pointerType === 'mouse' || stick.current) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    stick.current = { id: e.pointerId, ox: e.clientX, oy: e.clientY, x: e.clientX, y: e.clientY };
+  }
   function onPointerMove(e: ReactPointerEvent<HTMLCanvasElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    // 手指會擋住小桓：觸控時讓它待在手指上方一點
-    const lift = e.pointerType === 'touch' ? TOUCH_LIFT : 0;
-    mouse.current = { mx: ((e.clientX - rect.left) / rect.width) * W, my: Math.max(0, ((e.clientY - lift - rect.top) / rect.height) * H) };
+    const st = stick.current;
+    if (st && st.id === e.pointerId) stick.current = { ...st, x: e.clientX, y: e.clientY };
+  }
+  function onPointerUp(e: ReactPointerEvent<HTMLCanvasElement>) {
+    if (stick.current?.id === e.pointerId) stick.current = null;
   }
 
   function retry() {
-    stateRef.current = createBrawl(stats, Date.now() % 1_000_000);
+    stateRef.current = fresh();
+    fxRef.current = createFx(stateRef.current);
     setRetried(true);
     setOverlay('start');
   }
@@ -280,13 +230,32 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
       </div>
 
       <div className={`brawl-stage ${s.hallu ? `hallu hallu-${s.hallu.kind}` : ''}`}>
-        <canvas ref={canvasRef} width={W} height={H} onPointerMove={onPointerMove} onPointerDown={onPointerMove} />
+        <canvas
+          ref={canvasRef}
+          width={W}
+          height={H}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+        />
 
         {boss && (
           <div className="boss-bar">
-            <span>客戶・驗收窗口</span>
+            <span>客戶・國軍</span>
             <div className="pbar">
               <div className="pbar-fill work" style={{ width: `${(boss.hp / boss.maxHp) * 100}%` }} />
+            </div>
+          </div>
+        )}
+
+        {bossIntro && (
+          <div className="boss-intro">
+            <PixelSprite sprite={BRAWL_ART.guojun} scale={6} />
+            <div>
+              <small>FINAL・最終驗收</small>
+              <b>客戶「國軍」登場！</b>
+              <span>「報告！這跟當初講的規格不一樣！」</span>
             </div>
           </div>
         )}
@@ -349,12 +318,12 @@ export function BrawlView({ stats, onFinish, onMemory }: Props) {
             </p>
             <ul className="brawl-rules">
               {coarse ? (
-                <li>👆 <b>手指按住畫面拖曳</b>，小桓會跟著走（停在手指上方一點）；回覆郵件會<b>自動發射</b>。</li>
+                <li>🕹 <b>手指按住畫面任何地方</b>就會出現搖桿，往哪拖小桓就往哪走，放開就停；回覆郵件會<b>自動發射</b>。</li>
               ) : (
-                <li>🖱 <b>移動滑鼠</b>，小桓會跟著游標走；回覆郵件會<b>自動發射</b>。</li>
+                <li>⌨ <b>WASD 或方向鍵</b>移動小桓，可以斜走；回覆郵件會<b>自動發射</b>。</li>
               )}
               <li>閃開客戶的需求與子彈。撿經驗升級，選擇小穎的遠端支援。</li>
-              <li>撐過約 2 分鐘後，客戶「驗收窗口」登場。打倒它就通過驗收。</li>
+              <li>撐過約 2 分鐘後，客戶「國軍」登場。打倒他就通過驗收。</li>
               <li>小桓偶爾會出現<b>幻覺</b>（方向顛倒、亂寄信……），撐過去就好。</li>
               {!retried && <li>失敗可以重試一次。{coarse ? '按右上角「⏸ 暫停」暫停。' : '按 Esc 暫停。'}</li>}
             </ul>

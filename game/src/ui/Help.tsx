@@ -125,7 +125,7 @@ export function HelpContent({ tab, onClose }: { tab: Tab; onClose: () => void })
           </Row>
           <Row icon="🏠" title="週末">回 {WEEKEND_HEAL} 精神，順便想起一些以前的事。</Row>
           <Row icon={NODE_INFO.dayoff.icon} title="第 4 週週四：特休">驗收前一天，四選一。最後一次交接會議前會先提醒你。</Row>
-          <Row icon={NODE_INFO.final.icon} title="第 4 週週五：交接驗收">驗收大亂鬥。你握滑鼠帶著小桓打，交接 % 越高小桓越強。失敗可以重試一次。</Row>
+          <Row icon={NODE_INFO.final.icon} title="第 4 週週五：交接驗收">驗收大亂鬥。你操控小桓打客戶「國軍」，交接 % 越高小桓越強。失敗可以重試一次。</Row>
           <Row icon="📷" title="回憶">每天早上、週末、特休都會想起一段往事，共 {MEMORIES.length} 段。收進主畫面的「回憶相簿」，收集越多，結局最後一幕越長。</Row>
           <p className="help-key">
             核心兩難：<b>好牌留著自己撐，還是交出去讓小桓驗收時好打？</b>
@@ -225,14 +225,14 @@ export function HelpContent({ tab, onClose }: { tab: Tab; onClose: () => void })
       return (
         <>
           <p>
-            第 4 週週五是<b>驗收大亂鬥</b>：即時動作戰，你坐在小桓旁邊握著滑鼠，最後一次幫它一把。
+            第 4 週週五是<b>驗收大亂鬥</b>：即時動作戰，你坐在小桓旁邊握著鍵盤，最後一次幫它一把。
           </p>
-          <Row icon="🖱" title="操作">移動滑鼠，小桓會跟著游標走。回覆郵件會<b>自動發射</b>，打向最近的需求。按 Esc 暫停。</Row>
+          <Row icon="🕹" title="操作">電腦用 <b>WASD 或方向鍵</b>移動（可以斜走）；手機<b>按住畫面任何地方</b>會出現搖桿，往哪拖就往哪走、放開就停。回覆郵件會<b>自動發射</b>，打向最近的需求。按 Esc 或右上角「⏸ 暫停」暫停。</Row>
           <Row icon="📈" title="升級">打掉需求會掉經驗。升級時從 3 個「小穎的遠端支援」選 1 個，例如多發郵件、護盾、繞身的會議通知。</Row>
-          <Row icon="👔" title="流程">前 1 分鐘是小需求，接著出現會分裂的「需求變更」；約 {PHASE_BOSS / 60} 分鐘後客戶「驗收窗口」登場，打倒它就通過。</Row>
+          <Row icon="👔" title="流程">前 1 分鐘是小需求，接著出現會分裂的「需求變更」；約 {PHASE_BOSS / 60} 分鐘後客戶「國軍」登場，打倒他就通過。</Row>
           <Row icon="🌀" title="幻覺事件">小桓偶爾會方向顛倒、把郵件寄給王老大、看到不存在的需求、或暴衝停不下來。交接越高越少發生，甩給它的雜事越多越常發生。</Row>
           <Row icon={<Avatar id="bot_thinking" />} title="閃回">小桓穩定度第一次很低時，會想起「實驗品 #3」的回憶，回復一些穩定度。</Row>
-          <Row icon="🏖️" title="特休的加成">找菁姐吃午餐＝幻覺變少；跟昱甲打聽＝驗收窗口血量變少。</Row>
+          <Row icon="🏖️" title="特休的加成">找菁姐吃午餐＝幻覺變少；跟昱甲打聽＝國軍血量變少。</Row>
           <Row icon="🔁" title="重試">失敗可以重跑一次流程；第二次失敗就算驗收失敗。</Row>
         </>
       );

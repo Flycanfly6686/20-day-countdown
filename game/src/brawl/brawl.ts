@@ -1,5 +1,5 @@
 /**
- * 驗收大亂鬥（最終戰）：滑鼠操作的割草生存。
+ * 驗收大亂鬥（最終戰）：WASD／浮動搖桿操作的割草生存。
  * 純邏輯，不碰畫面；step() 每一幀推進一次（為了效能，直接修改狀態）。
  */
 import { nextRandom } from '../engine/rng';
@@ -320,7 +320,7 @@ function spawn(s: BrawlState, kind: EnemyKind, at?: { x: number; y: number }): E
   const base = {
     small: { r: 14, hp: 4, speed: 55, dmg: 5, label: pick(s, SMALL_LABELS) },
     elite: { r: 22, hp: 30, speed: 42, dmg: 12, label: '需求變更' },
-    boss: { r: 46, hp: Math.round(BOSS_HP * s.stats.bossHpMult), speed: 40, dmg: 20, label: '驗收窗口' },
+    boss: { r: 46, hp: Math.round(BOSS_HP * s.stats.bossHpMult), speed: 40, dmg: 20, label: '國軍' },
     fake: { r: 14, hp: 9999, speed: 45, dmg: 0, label: '？？？' },
   }[kind];
   // 越後面的小需求跑越快
@@ -348,7 +348,7 @@ function spawnPhase(s: BrawlState, dt: number) {
   if (s.t >= PHASE_BOSS && !s.bossSpawned) {
     s.bossSpawned = true;
     spawn(s, 'boss', { x: W / 2, y: -40 });
-    popup(s, W / 2, 80, '客戶「驗收窗口」登場！', '#ffd34d', 2.5);
+    popup(s, W / 2, 80, '客戶「國軍」登場！', '#ffd34d', 2.5);
   }
 }
 
@@ -359,9 +359,9 @@ function popup(s: BrawlState, x: number, y: number, text: string, color = '#ffff
 // ---------- 主迴圈 ----------
 
 export interface Input {
-  /** 滑鼠在畫布上的位置（邏輯座標） */
-  mx: number;
-  my: number;
+  /** 移動方向（搖桿或鍵盤），長度 0～1；超過 1 會被當成 1 */
+  dx: number;
+  dy: number;
 }
 
 /** 是否暫停中（升級選擇、閃回） */
@@ -470,18 +470,18 @@ function movePlayer(s: BrawlState, input: Input, dt: number) {
     if (s.x < 20 || s.x > W - 20) s.overdriveDir.x *= -1;
     if (s.y < 20 || s.y > H - 20) s.overdriveDir.y *= -1;
   } else {
-    let dx = input.mx - s.x;
-    let dy = input.my - s.y;
+    let { dx, dy } = input;
     if (s.hallu?.kind === 'invert') {
       dx = -dx;
       dy = -dy;
     }
-    const d = Math.hypot(dx, dy);
-    if (d > 3) {
-      const m = Math.min(d, speed * dt);
-      s.x += (dx / d) * m;
-      s.y += (dy / d) * m;
+    const len = Math.hypot(dx, dy);
+    if (len > 1) {
+      dx /= len;
+      dy /= len;
     }
+    s.x += dx * speed * dt;
+    s.y += dy * speed * dt;
   }
   s.x = Math.max(16, Math.min(W - 16, s.x));
   s.y = Math.max(16, Math.min(H - 16, s.y));
@@ -813,7 +813,19 @@ export function bossOf(s: BrawlState): Enemy | undefined {
 }
 
 export function phaseLabel(s: BrawlState): string {
-  if (s.bossSpawned) return '最終階段：客戶驗收窗口';
+  if (s.bossSpawned) return '最終階段：客戶・國軍';
   if (s.t >= PHASE_ELITE) return `第二階段：需求變更（Boss 倒數 ${Math.ceil(PHASE_BOSS - s.t)} 秒）`;
   return `第一階段：小需求湧入（${Math.ceil(PHASE_ELITE - s.t)} 秒）`;
+}
+
+/** DEMO 用：直接跳到國軍登場前 3 秒，並先升幾級（隨機挑升級），免得 Lv 1 打 Boss */
+export function skipToBoss(s: BrawlState, levels = 6) {
+  s.t = PHASE_BOSS - 3;
+  for (let i = 0; i < levels; i++) {
+    const choices = rollChoices(s);
+    if (choices.length === 0) break;
+    applyUpgrade(s, choices[0]);
+    s.level++;
+    s.xpNext = 5 + s.level * 4;
+  }
 }
