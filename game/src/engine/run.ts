@@ -280,14 +280,11 @@ export const CHORES_KEPT: Record<'routine' | 'urgent' | 'boss', number> = { rout
 
 /** 這場戰鬥結束後，被塞進來的雜事中有幾張會留在牌組 */
 export function choresKept(battle: CombatState, deckBefore: string[], kind: 'routine' | 'urgent' | 'boss'): string[] {
-  const all = [...battle.drawPile, ...battle.hand, ...battle.discard, ...battle.exhausted].map((c) => c.cardId).filter(isChore);
-  // 扣掉原本牌組裡就有的雜事
-  const before = deckBefore.filter(isChore);
-  const fresh = [...all];
-  for (const c of before) {
-    const i = fresh.indexOf(c);
-    if (i >= 0) fresh.splice(i, 1);
-  }
+  // 原本牌組的牌建立戰鬥時拿到 uid 1..N，之後敵人塞的雜事 uid 比較大。
+  // 已處理掉（進消耗堆）的雜事不帶回，只帶還留在牌堆、手上、棄牌堆的
+  const fresh = [...battle.drawPile, ...battle.hand, ...battle.discard]
+    .filter((c) => c.uid > deckBefore.length && isChore(c.cardId))
+    .map((c) => c.cardId);
   return fresh.slice(0, CHORES_KEPT[kind]);
 }
 

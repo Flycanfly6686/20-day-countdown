@@ -3,7 +3,7 @@ import { xiaohuanStats } from '../brawl/brawl';
 import { applyUpgrades, brawlStatsOf, endDay, freshRun } from '../ui/flow';
 import { isUnlocked, loadCleared, markCleared } from '../ui/save';
 import { allCards, createCombat, endTurn, getCard, getEnemyDef, playCard, POWER_TURNS, pressureOf, UPGRADE_BONUS } from './combat';
-import { battleConfig, DIFFICULTIES, gachaPool, gachaPull } from './run';
+import { battleConfig, choresKept, DIFFICULTIES, gachaPool, gachaPull } from './run';
 import type { CombatConfig, CombatState } from './types';
 
 function setup(deck: string[], enemies: string[], extra: Partial<CombatConfig> = {}): CombatState {
@@ -281,5 +281,32 @@ describe('推託回合結束', () => {
     expect(tb.wasted).toBeGreaterThan(0);
     expect(s.block).toBe(0);
     expect(s.log.some((l) => l.includes(`沒用到的 ${tb.wasted} 推託作廢`))).toBe(true);
+  });
+});
+
+describe('帶回家的雜事', () => {
+  const deck = ['grind', 'grind', 'meeting_notes', 'grind', 'grind'];
+
+  it('處理掉（消耗）的雜事不帶回牌組，沒處理的才帶', () => {
+    const s = setup(deck, ['client_message']);
+    s.discard.push({ uid: 100, cardId: 'approval_form' });
+    s.exhausted.push({ uid: 101, cardId: 'meeting_notes' });
+    expect(choresKept(s, deck, 'boss')).toEqual(['approval_form']);
+  });
+
+  it('全部處理掉就不帶；原本牌組裡的雜事不重複計算', () => {
+    const s = setup(deck, ['client_message']);
+    s.exhausted.push({ uid: 100, cardId: 'approval_form' }, { uid: 101, cardId: 'meeting_notes' });
+    expect(choresKept(s, deck, 'boss')).toEqual([]);
+  });
+
+  it('原本的雜事被處理掉、新塞的同名雜事沒處理：新的照樣帶回', () => {
+    const s = setup(deck, ['client_message']);
+    const orig = [...s.drawPile, ...s.hand].find((c) => c.cardId === 'meeting_notes')!;
+    s.drawPile = s.drawPile.filter((c) => c !== orig);
+    s.hand = s.hand.filter((c) => c !== orig);
+    s.exhausted.push(orig);
+    s.discard.push({ uid: 100, cardId: 'meeting_notes' });
+    expect(choresKept(s, deck, 'routine')).toEqual(['meeting_notes']);
   });
 });
