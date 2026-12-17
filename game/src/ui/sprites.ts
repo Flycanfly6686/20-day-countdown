@@ -46,9 +46,9 @@ const YING_BASE: Sprite = [
   '...hhhhhhhhhh...',
   '..phhhhhhhhhhp..',
   '..phsssssssshp..',
-  '..pskkskkskksp..', // 細黑框眼鏡：鏡片上緣＋鼻樑
-  '..skesksskseks..', // 左右框，鏡片裡是眼睛
-  '..sskksssskkss..', // 鏡片下緣
+  '..pssssssssssp..',
+  '..sseesssseess..',
+  '..ssssssssssss..',
   '..sssssmmsssss..',
   '...ssssssssss...',
   '....ssssssss....',
@@ -87,14 +87,17 @@ const recolor = (sprite: Sprite, from: string, to: string): Sprite =>
 
 export const AVATARS: Record<string, Sprite> = {
   ying_normal: YING_BASE,
+  /** 給表情產生器用的底圖（ying_angry／ying_smug／ying_shock 由它畫出來） */
+  ying: YING_BASE,
   ying_tired: variant(YING_BASE, {
-    6: '..skddksskddks..', // 鏡片後面是黑眼圈
+    6: '..sskksssskkss..',
+    7: '..sddssssssdds..',
     8: '..ssssmmmmssss..',
   }),
   ying_broken: variant(YING_BASE, {
     1: '...h.hhhhhh.h...',
-    6: '..skesksskweks..', // 右邊鏡片裂了
-    7: '..sskksssswkss..',
+    6: '..skeksssskeks..',
+    7: '..sddssssssdds..',
     8: '..ssssmmmmssss..',
     9: '...sssmssmsss...',
   }),

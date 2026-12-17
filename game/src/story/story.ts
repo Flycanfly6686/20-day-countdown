@@ -39,7 +39,7 @@ export interface CharDef {
 }
 
 export const CHARS: Record<CharId, CharDef> = {
-  ying: { name: '小穎', faces: { normal: 'ying_normal', tired: 'ying_tired', broken: 'ying_broken' }, defaultFace: 'normal' },
+  ying: { name: '小穎', faces: { normal: 'ying_normal', tired: 'ying_tired', broken: 'ying_broken', angry: 'ying_angry', smug: 'ying_smug', shock: 'ying_shock' }, defaultFace: 'normal' },
   bot: {
     name: '小桓',
     faces: { confident: 'bot_confident', thinking: 'bot_thinking', hallucinating: 'bot_hallucinating', crashed: 'bot_crashed' },

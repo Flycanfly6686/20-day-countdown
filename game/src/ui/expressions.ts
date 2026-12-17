@@ -15,6 +15,7 @@ export interface FaceMap {
 
 /** 每個角色臉上五官的位置（對照 sprites.ts 的 16×16 頭像） */
 export const FACE_MAPS: Record<string, FaceMap> = {
+  ying: { eyeY: 6, eyes: [[4, 5], [10, 11]], mouthY: 8, mouth: [7, 8] },
   wang: { eyeY: 6, eyes: [[5, 6], [9, 10]], mouthY: 9, mouth: [6, 9] },
   shufu: { eyeY: 6, eyes: [[5, 6], [9, 10]], mouthY: 8, mouth: [7, 9] },
   yage: { eyeY: 6, eyes: [[5, 5], [10, 10]], mouthY: 8, mouth: [5, 10] },
