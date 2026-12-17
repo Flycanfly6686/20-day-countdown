@@ -465,7 +465,7 @@
   {
     "id": "resign_draft",
     "name": "離職信草稿",
-    "cost": 2,
+    "cost": 1,
     "type": "mindset",
     "rarity": "legendary",
     "text": "心法（3 回合）：每回合體力 +1。動搖 -10。",
