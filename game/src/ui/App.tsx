@@ -30,7 +30,7 @@ import { BrawlView } from './BrawlView';
 import { Calendar } from './Calendar';
 import { CardView } from './CardView';
 import { CombatView } from './CombatView';
-import { Bar, EventScreen, LunchScreen, MapScreen, ShredScreen, Speaker } from './DayScreens';
+import { Bar, countLabel, EventScreen, LunchScreen, MapScreen, ShredScreen, Speaker } from './DayScreens';
 import {
   afterBattle,
   afterEvent,
@@ -292,6 +292,12 @@ function Game({ initial }: { initial?: RunState }) {
       <div className="page column">
         {calendarBar}
         {fromBattle && <p className="day-note">🌙 下班了，精神回復 {REST_HEAL}（明天 {run.sanity}/{MAX_SANITY}）</p>}
+        {fromBattle && (run.choresBrought?.length ?? 0) > 0 && (
+          <p className="day-note chores-note">
+            📎 帶回家的雜事：{countLabel(run.choresBrought!)}，已經混進你的牌組。
+            <span className="dim">午休時可以用 🗑 碎紙機丟掉。</span>
+          </p>
+        )}
         <GachaScreen
           difficulty={run.difficulty}
           pulls={run.pulls}

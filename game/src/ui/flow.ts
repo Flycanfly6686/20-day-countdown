@@ -240,13 +240,15 @@ export function afterBattle(r: RunState, s: CombatState): RunState {
   }
   const kind = battleKindOf(r);
   const tickets = ticketsFor(s, BASE_TICKETS_BY_KIND[kind], BONUS_TICKETS_BY_KIND[kind]);
+  const brought = choresKept(s, r.deck, kind);
   return {
     ...r,
     battle: null,
     sanity: Math.min(MAX_SANITY, s.sanity + REST_HEAL),
     earned: r.earned + s.handoverEarned,
     slider: r.slider + s.slider,
-    deck: [...applyUpgrades(r.deck, s.upgraded), ...choresKept(s, r.deck, kind)],
+    deck: [...applyUpgrades(r.deck, s.upgraded), ...brought],
+    choresBrought: brought,
     pulls: gachaPull(newSeed(), tickets.total, r.difficulty ?? 'normal'),
     revealed: [],
     ticketReasons: tickets.reasons,

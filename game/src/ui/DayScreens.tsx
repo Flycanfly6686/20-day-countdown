@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { dayLabel, NODE_INFO, type NodeKind } from '../engine/calendar';
 import { getCard } from '../engine/combat';
 import { getEvent, type EventEffect } from '../engine/events';
-import { LUNCH_HEAL, MAX_SANITY, MIN_DECK } from '../engine/run';
+import { isChore, LUNCH_HEAL, MAX_SANITY, MIN_DECK } from '../engine/run';
 import { CardView } from './CardView';
 import { MonthGrid } from './Calendar';
 import { PixelSprite } from './PixelSprite';
@@ -107,7 +107,15 @@ export function EventScreen({ run, onChoose, onDone }: { run: RunState; onChoose
   );
 }
 
+/** ["a","a","b"] → 「A ×2、B」 */
+export function countLabel(ids: string[]): string {
+  const counts = new Map<string, number>();
+  for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts].map(([id, n]) => `「${getCard(id).name}」${n > 1 ? ` ×${n}` : ''}`).join('、');
+}
+
 export function LunchScreen({ run, onEat, onShred }: { run: RunState; onEat: () => void; onShred: () => void }) {
+  const chores = run.deck.filter(isChore).length;
   return (
     <div className="window narrow">
       <Bar title="🍱 午休" />
@@ -119,6 +127,7 @@ export function LunchScreen({ run, onEat, onShred }: { run: RunState; onEat: () 
           </button>
           <button type="button" className="btn big event-choice" disabled={run.deck.length <= MIN_DECK} onClick={onShred}>
             🗑 去碎紙機（把一張牌永久丟掉）
+            {chores > 0 && <span className="choice-note">📎 牌組裡有 {chores} 張雜事，可以丟掉</span>}
           </button>
         </div>
       </div>

@@ -65,6 +65,8 @@ export interface RunState {
   revealed: number[];
   /** 抽卡券的來源說明 */
   ticketReasons: string[];
+  /** 這場戰鬥帶回牌組的雜事（下班畫面提醒用） */
+  choresBrought?: string[];
   picked: number[];
   /** 這次交接會議最多能交幾張 */
   meetingMax: number;

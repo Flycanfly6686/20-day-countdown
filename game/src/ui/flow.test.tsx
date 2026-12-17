@@ -101,3 +101,18 @@ describe('被慰留', () => {
     expect(renderToString(<App initial={next} />)).toContain('被慰留');
   });
 });
+
+describe('帶回家的雜事', () => {
+  it('戰鬥後記下帶回牌組的雜事，下班畫面提醒碎紙機', () => {
+    let r = freshRun(1);
+    while (r.phase !== 'battle') r = act(r, 0);
+    const s: CombatState = { ...r.battle!, status: 'won', enemies: [], discard: [...r.battle!.discard, { uid: 9999, cardId: 'meeting_notes' }] };
+    const next = afterBattle(r, s);
+    expect(next.phase).toBe('gacha');
+    expect(next.choresBrought).toEqual(['meeting_notes']);
+    expect(next.deck.filter((c) => c === 'meeting_notes').length).toBe(r.deck.filter((c) => c === 'meeting_notes').length + 1);
+    const html = renderToString(<App initial={next} />);
+    expect(html).toContain('帶回家的雜事');
+    expect(html).toContain('碎紙機');
+  });
+});
