@@ -555,10 +555,11 @@
     "cost": 1,
     "type": "chore",
     "rarity": "chore",
-    "text": "花 1 體力處理掉。（消耗）",
+    "text": "花 1 體力處理掉（消耗）。沒處理會一直卡在手上，佔掉一張抽牌的位置。",
     "effects": [],
     "handoverValue": 1,
-    "exhaust": true
+    "exhaust": true,
+    "retain": true
   },
   {
     "id": "remember_overtime",

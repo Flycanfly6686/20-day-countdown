@@ -1,0 +1,16 @@
+{
+  "name": "離職倒數 20 天",
+  "short_name": "離職倒數",
+  "description": "一張一張把工作交出去，然後體面地離開。",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3d8a88",
+  "theme_color": "#3d8a88",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

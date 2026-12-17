@@ -208,3 +208,31 @@ describe('困難專屬卡', () => {
     expect(allCards().some((c) => c.id.endsWith('+'))).toBe(false);
   });
 });
+
+describe('野格的簽核單', () => {
+  const deck = ['approval_form', 'grind', 'grind', 'grind', 'grind', 'seen_no_reply', 'seen_no_reply', 'seen_no_reply', 'seen_no_reply', 'seen_no_reply', 'grind', 'grind'];
+
+  it('沒處理會一直卡在手上，下回合少抽一張', () => {
+    let s = setup(deck, ['boss_wang'], { sanity: 60, maxSanity: 60 });
+    // 確保簽核單在手上
+    while (!s.hand.some((c) => c.cardId === 'approval_form')) s = endTurn(s);
+    const formUid = uid(s, 'approval_form');
+    s = endTurn(s);
+    expect(s.hand.some((c) => c.uid === formUid)).toBe(true);
+    // 手牌上限 5：簽核單佔一格，只抽 4 張
+    expect(s.hand).toHaveLength(5);
+    expect(s.discard.some((c) => c.uid === formUid)).toBe(false);
+  });
+
+  it('花 1 體力處理掉就消耗，不會再回來', () => {
+    let s = setup(deck, ['boss_wang'], { sanity: 60, maxSanity: 60 });
+    while (!s.hand.some((c) => c.cardId === 'approval_form')) s = endTurn(s);
+    const energy = s.energy;
+    s = playCard(s, uid(s, 'approval_form'));
+    expect(s.energy).toBe(energy - 1);
+    expect(s.exhausted.some((c) => c.cardId === 'approval_form')).toBe(true);
+    s = endTurn(s);
+    expect(s.hand).toHaveLength(5);
+    expect(s.hand.some((c) => c.cardId === 'approval_form')).toBe(false);
+  });
+});

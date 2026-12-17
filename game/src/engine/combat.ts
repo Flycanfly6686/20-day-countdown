@@ -409,7 +409,9 @@ function startTurn(s: CombatState) {
     s.sanity -= cost;
     log(s, `🔥 爆肝模式：精神 -${cost}`);
   }
-  drawCards(s, s.handSize + extraDraw);
+  // 卡在手上的牌佔掉抽牌的位置
+  const stuck = s.hand.filter((c) => getCard(c.cardId).retain).length;
+  drawCards(s, Math.max(0, s.handSize + extraDraw - stuck));
 }
 
 /** 實際施壓量（被「先釐清需求」減半） */
@@ -613,8 +615,11 @@ export function endTurn(state: CombatState): CombatState {
     }
   }
   for (const inst of s.hand) inst.free = undefined;
-  s.discard.push(...s.hand);
-  s.hand = [];
+  // 會卡在手上的牌（例如野格的簽核單）不丟，其他的進棄牌堆
+  const stuck = s.hand.filter((c) => getCard(c.cardId).retain);
+  if (stuck.length > 0) log(s, `「${[...new Set(stuck.map((c) => getCard(c.cardId).name))].join('、')}」還卡在手上，佔掉一個位置`);
+  s.discard.push(...s.hand.filter((c) => !getCard(c.cardId).retain));
+  s.hand = stuck;
   checkEnd(s);
   if (s.status !== 'playing') return s;
 

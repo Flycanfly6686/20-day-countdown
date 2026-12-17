@@ -2984,3 +2984,24 @@ h1, h2, h3, h4,
   .logo-title { font-size: clamp(30px, 10vw, 56px); white-space: nowrap; }
   .logo-num { padding: 0 6px; }
 }
+
+/* iPhone Safari 會自動把小字放大，縮小的手牌字就會爆出牌框：關掉 */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* 手牌：字太多就用「…」帶過（點開預覽、抽卡、交接畫面看得到完整說明） */
+.hand-slot .card-name {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-wrap: nowrap;
+}
+.hand-slot .card-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+  overflow: hidden;
+  min-height: 0;
+}
+.hand-slot .card.long-text .card-text { -webkit-line-clamp: 5; line-clamp: 5; }

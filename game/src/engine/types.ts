@@ -62,6 +62,8 @@ export interface CardDef {
   exhaust?: boolean;
   /** 回合結束時若還在手上，觸發這些效果 */
   endTurnInHand?: Effect[];
+  /** 回合結束不會被丟掉，一直卡在手上（下回合也少抽一張） */
+  retain?: boolean;
   /** 交給小桓時增加的交接進度（%） */
   handoverValue: number;
   /** 只在困難／地獄模式的抽卡池出現 */
