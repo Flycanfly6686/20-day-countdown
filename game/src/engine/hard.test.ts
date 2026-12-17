@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { xiaohuanStats } from '../brawl/brawl';
 import { applyUpgrades, brawlStatsOf, endDay, freshRun } from '../ui/flow';
 import { isUnlocked, loadCleared, markCleared } from '../ui/save';
-import { allCards, createCombat, endTurn, getCard, getEnemyDef, playCard, pressureOf, UPGRADE_BONUS } from './combat';
+import { allCards, createCombat, endTurn, getCard, getEnemyDef, playCard, POWER_TURNS, pressureOf, UPGRADE_BONUS } from './combat';
 import { battleConfig, DIFFICULTIES, gachaPool, gachaPull } from './run';
 import type { CombatConfig, CombatState } from './types';
 
@@ -234,5 +234,52 @@ describe('野格的簽核單', () => {
     s = endTurn(s);
     expect(s.hand).toHaveLength(5);
     expect(s.hand.some((c) => c.cardId === 'approval_form')).toBe(false);
+  });
+});
+
+describe('心法持續回合', () => {
+  const deck: string[] = Array(15).fill('seen_no_reply');
+  const give = (s: CombatState, uidNo: number) => { s.hand.push({ uid: uidNo, cardId: 'headphones' }); s.energy = 3; return uidNo; };
+
+  it('耳機一戴：之後 3 個回合開始給推託，第 4 回合起失效', () => {
+    let s = setup(deck, ['boss_wang'], { sanity: 200, maxSanity: 200 });
+    s = playCard(s, give(s, 9998));
+    expect(s.powerTurns?.headphones).toBe(POWER_TURNS);
+    for (let t = 1; t <= POWER_TURNS; t++) {
+      s = endTurn(s);
+      expect(s.block).toBe(4);
+      expect(s.powers.headphones).toBe(1);
+    }
+    expect(s.powerTurns?.headphones).toBe(0);
+    s = endTurn(s);
+    expect(s.powers.headphones).toBeUndefined();
+    expect(s.block).toBe(0);
+    expect(s.log.some((l) => l.includes('心法「耳機一戴」效果結束'))).toBe(true);
+  });
+
+  it('再打一張會疊加並重設回合數', () => {
+    let s = setup(deck, ['boss_wang'], { sanity: 200, maxSanity: 200 });
+    s = playCard(s, give(s, 9998));
+    s = endTurn(s);
+    s = endTurn(s);
+    expect(s.powerTurns?.headphones).toBe(POWER_TURNS - 2);
+    s = playCard(s, give(s, 9999));
+    expect(s.powers.headphones).toBe(2);
+    expect(s.powerTurns?.headphones).toBe(POWER_TURNS);
+    s = endTurn(s);
+    expect(s.block).toBe(8);
+  });
+});
+
+describe('推託回合結束', () => {
+  it('記下擋了多少、剩多少作廢，並寫進戰鬥紀錄', () => {
+    let s = setup(Array(15).fill('seen_no_reply'), ['client_message'], { sanity: 200, maxSanity: 200 });
+    s.block = 20;
+    s = endTurn(s);
+    const tb = s.lastTurnBlock!;
+    expect(tb.blocked + tb.wasted).toBe(20);
+    expect(tb.wasted).toBeGreaterThan(0);
+    expect(s.block).toBe(0);
+    expect(s.log.some((l) => l.includes(`沒用到的 ${tb.wasted} 推託作廢`))).toBe(true);
   });
 });

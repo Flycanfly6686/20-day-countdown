@@ -175,6 +175,10 @@ export interface CombatState {
   exhausted: CardInstance[];
   enemies: EnemyState[];
   powers: Partial<Record<PowerId, number>>;
+  /** 心法剩幾回合（0 = 這是最後一回合，下回合開始時移除） */
+  powerTurns?: Partial<Record<PowerId, number>>;
+  /** 上一次結束回合時：推託擋下多少、剩多少作廢（畫面跳字用） */
+  lastTurnBlock?: { blocked: number; wasted: number };
   dodgePlayedThisTurn: boolean;
   /** 這回合已打出的處理牌數（心流加成用） */
   handlesPlayedThisTurn: number;

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { CardView } from './CardView';
-import { canPlay, deadlineAfterTurn, effectiveCost, endTurn, forecastEndTurn, getCard, needsTarget, playCard } from '../engine/combat';
-import type { CombatState } from '../engine/types';
+import { canPlay, deadlineAfterTurn, effectiveCost, endTurn, forecastEndTurn, getCard, needsTarget, playCard, POWER_NAMES, POWER_TURNS } from '../engine/combat';
+import type { CombatState, PowerId } from '../engine/types';
 import { BG_H, BG_W, bgRects, type BgId, type Light } from './backgrounds';
 import { play as sfx } from './audio';
 import { Flights, Popups, useFlights, useHitEffects } from './effects';
@@ -34,6 +34,7 @@ function Forecast({ state }: { state: CombatState }) {
   if (f.deadline > 0) rows.push(['⏰ 到期', `${f.deadline}（擋不住）`]);
   if (f.chores > 0) rows.push(['📎 手上的雜事', `${f.chores}`]);
   if (f.waver > 0) rows.push(['🪤 動搖', `+${f.waver}`]);
+  if (state.block > f.blocked) rows.push(['🛡️ 推託作廢', `${state.block - f.blocked}（用不完的推託不會留到下回合）`]);
   return (
     <div className={`forecast forecast-pop ${forecastLevel(state)}`} role="tooltip">
       <div className="forecast-head">{f.total === 0 ? '✅ 現在結束回合：不扣精神' : `現在結束回合：精神 -${f.total}${f.total >= state.sanity ? '（會撐不住！）' : ''}`}</div>
@@ -86,7 +87,10 @@ export function ActorPanel({ state, face, name, label, popups, shaking }: {
           </div>
         )}
         <div className="chips">
-          <span className="chip">🛡️ 推託 {state.block}</span>
+          <span className="chip" title="推託只在這回合有效：結束回合時先擋施壓，用不完的作廢">
+            🛡️ 推託 {state.block}
+            {state.block > 0 && <small className="block-note">回合結束作廢</small>}
+          </span>
           <span className="chip energy">
             ⚡{' '}
             {Array.from({ length: Math.max(state.maxEnergy, state.energy) }, (_, i) => (
@@ -94,12 +98,16 @@ export function ActorPanel({ state, face, name, label, popups, shaking }: {
             ))}
           </span>
           <span className="chip">🂠 {state.drawPile.length}｜🗑 {state.discard.length}</span>
-          {Object.entries(state.powers).map(([p, n]) => (
-            <span className="chip power" key={p}>
-              {p === 'overdrive' ? '🔥 爆肝模式' : `✨ ${p === 'dodgeDiscount' ? '反正要走了' : p === 'resignDraft' ? '離職信草稿' : '耳機一戴'}`}
-              {n && n > 1 ? ` ×${n}` : ''}
-            </span>
-          ))}
+          {(Object.entries(state.powers) as [PowerId, number][]).map(([p, n]) => {
+            const left = state.powerTurns?.[p] ?? POWER_TURNS;
+            return (
+              <span className={`chip power${left === 0 ? ' last' : ''}`} key={p} title={left === 0 ? '這是最後一回合，下回合開始失效' : `還會再撐 ${left} 回合`}>
+                {p === 'overdrive' ? '🔥' : '✨'} {POWER_NAMES[p]}
+                {n > 1 ? ` ×${n}` : ''}
+                <small className="power-left">{left === 0 ? '最後一回合' : `剩 ${left} 回合`}</small>
+              </span>
+            );
+          })}
           {(state.handleBonusTurn ?? 0) > 0 && <span className="chip power" title="這回合處理牌每次處理的加成">📈 越做越順 +{state.handleBonusTurn}</span>}
           {(state.nextHandleAll ?? 0) > 0 && <span className="chip power" title="下一張處理牌會打全部工作">🔁 重構待命{state.nextHandleAll! > 1 ? ` ×${state.nextHandleAll}` : ''}</span>}
           {(state.replayNext ?? 0) > 0 && <span className="chip power" title="下一張牌會再執行一次">🔍 Code Review 待命{state.replayNext! > 1 ? ` ×${state.replayNext}` : ''}</span>}

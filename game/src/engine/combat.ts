@@ -10,6 +10,7 @@ import type {
   EnemyDef,
   EnemyState,
   Intent,
+  PowerId,
 } from './types';
 
 const MAX_HAND = 10;
@@ -33,6 +34,14 @@ export const UPGRADE_BONUS = 3;
 /** 爆肝模式：每層讓處理 +2，每回合開始扣 2 精神 */
 export const OVERDRIVE_DAMAGE = 2;
 export const OVERDRIVE_COST = 2;
+/** 心法持續的回合數：打出的這回合之後再撐 3 個回合，再打一張會疊加並重設 */
+export const POWER_TURNS = 3;
+export const POWER_NAMES: Record<PowerId, string> = {
+  dodgeDiscount: '反正要走了',
+  headphones: '耳機一戴',
+  resignDraft: '離職信草稿',
+  overdrive: '爆肝模式',
+};
 const UPGRADED = new Map<string, CardDef>();
 
 export function isUpgraded(id: string): boolean {
@@ -337,6 +346,8 @@ function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefi
       break;
     case 'power':
       s.powers[effect.power] = (s.powers[effect.power] ?? 0) + (effect.amount ?? 1);
+      s.powerTurns = { ...s.powerTurns, [effect.power]: POWER_TURNS };
+      log(s, `　→ 心法「${POWER_NAMES[effect.power]}」生效 ${POWER_TURNS} 回合`);
       break;
     case 'momentum':
       s.handleBonusTurn = (s.handleBonusTurn ?? 0) + effect.amount;
@@ -392,8 +403,25 @@ function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefi
   }
 }
 
+/** 回合開始：過期的心法移除，其餘倒數 1 */
+function tickPowers(s: CombatState) {
+  const turns = { ...s.powerTurns };
+  for (const p of Object.keys(s.powers) as PowerId[]) {
+    const left = turns[p] ?? POWER_TURNS; // 舊存檔沒有回合數：從現在開始算
+    if (left <= 0) {
+      delete s.powers[p];
+      delete turns[p];
+      log(s, `✨ 心法「${POWER_NAMES[p]}」效果結束`);
+    } else {
+      turns[p] = left - 1;
+    }
+  }
+  s.powerTurns = turns;
+}
+
 function startTurn(s: CombatState) {
   s.block = 0;
+  if (s.turn > 1) tickPowers(s);
   s.energy = s.maxEnergy + (s.powers.resignDraft ?? 0) + s.nextTurnEnergy;
   s.dodgePlayedThisTurn = false;
   s.handlesPlayedThisTurn = 0;
@@ -606,6 +634,8 @@ export function playCard(state: CombatState, uid: number, targetUid?: number): C
 export function endTurn(state: CombatState): CombatState {
   if (state.status !== 'playing') return state;
   const s = structuredClone(state);
+  const blockAtEnd = s.block;
+  s.lastTurnBlock = undefined;
 
   for (const inst of s.hand) {
     const card = getCard(inst.cardId);
@@ -626,6 +656,10 @@ export function endTurn(state: CombatState): CombatState {
   enemyPhase(s);
   checkEnd(s);
   if (s.status !== 'playing') return s;
+
+  // 推託只撐到這回合：記下擋了多少、剩多少作廢
+  s.lastTurnBlock = { blocked: blockAtEnd - s.block, wasted: s.block };
+  if (s.block > 0) log(s, `🛡️ 回合結束：沒用到的 ${s.block} 推託作廢`);
 
   if (s.turnLimit !== null && s.turn >= s.turnLimit) {
     s.status = 'lost';

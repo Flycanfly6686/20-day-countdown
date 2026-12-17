@@ -198,7 +198,7 @@
     "cost": 1,
     "type": "mindset",
     "rarity": "rare",
-    "text": "心法：每回合開始獲得 4 推託。",
+    "text": "心法（3 回合）：每回合開始獲得 4 推託。",
     "effects": [
       {
         "type": "power",
@@ -352,7 +352,7 @@
     "cost": 1,
     "type": "mindset",
     "rarity": "epic",
-    "text": "心法：每回合第一張推託牌費用 -1。",
+    "text": "心法（3 回合）：每回合第一張推託牌費用 -1。",
     "effects": [
       {
         "type": "power",
@@ -468,7 +468,7 @@
     "cost": 2,
     "type": "mindset",
     "rarity": "legendary",
-    "text": "心法：每回合體力 +1。動搖 -10。",
+    "text": "心法（3 回合）：每回合體力 +1。動搖 -10。",
     "effects": [
       {
         "type": "power",
@@ -886,7 +886,7 @@
     "cost": 1,
     "type": "mindset",
     "rarity": "epic",
-    "text": "心法：這場戰鬥所有處理牌每次處理 +2；每回合開始失去 2 精神。",
+    "text": "心法（3 回合）：處理牌每次處理 +2；每回合開始失去 2 精神。",
     "effects": [
       {
         "type": "power",

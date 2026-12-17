@@ -171,7 +171,7 @@ export function HelpContent({ tab, onClose }: { tab: Tab; onClose: () => void })
           <Row icon="🟦" title="處理.exe">降低工作量（攻擊）。</Row>
           <Row icon="🟩" title="推託.msg">獲得推託、回復精神（防禦與補血）。</Row>
           <Row icon="🟧" title="甩鍋.fwd">把工作的行動甩給別的工作、擋掉或減半。</Row>
-          <Row icon="🟪" title="心法.cfg">整場戰鬥持續有效的被動效果，打出後就移出這場戰鬥。</Row>
+          <Row icon="🟪" title="心法.cfg">持續 3 回合的被動效果（打出的這回合不算），結束後自動失效。再打一張同樣的心法會疊加效果，並把回合數重設。打出後就移出這場戰鬥。</Row>
           <Row icon="⬜" title="雜事.txt">敵人塞給你的垃圾牌，大多無法打出。</Row>
           <h4>四種品質（星星越多越稀有）</h4>
           <div className="help-cards">

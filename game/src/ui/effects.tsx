@@ -8,7 +8,9 @@ export interface Popup {
   /** 'actor' = 小穎／小桓本人，其他為工作 uid */
   on: number | 'actor';
   text: string;
-  kind: 'damage' | 'block' | 'hurt';
+  kind: 'damage' | 'block' | 'hurt' | 'expire';
+  /** 晚一點才跳（毫秒） */
+  delay?: number;
 }
 
 let popupId = 1;
@@ -60,13 +62,20 @@ export function useHitEffects(state: CombatState) {
     if (state.block > before.block && state.turn === before.turn) {
       fresh.push({ id: popupId++, on: 'actor', text: `+${state.block - before.block} 推託`, kind: 'block' });
     }
+    // 結束回合：先跳「擋下」，再跳「作廢」，讓玩家看到推託去了哪裡
+    const tb = state.lastTurnBlock;
+    if (state.turn > before.turn && tb) {
+      if (tb.blocked > 0) fresh.push({ id: popupId++, on: 'actor', text: `🛡 擋下 ${tb.blocked}`, kind: 'block' });
+      if (tb.wasted > 0) fresh.push({ id: popupId++, on: 'actor', text: `推託 -${tb.wasted} 作廢`, kind: 'expire', delay: tb.blocked > 0 ? 500 : 0 });
+    }
     if (fresh.length === 0) return;
 
     setPopups((p) => [...p, ...fresh]);
-    setShaking(new Set(fresh.filter((f) => f.kind !== 'block').map((f) => f.on)));
+    setShaking(new Set(fresh.filter((f) => f.kind === 'damage' || f.kind === 'hurt').map((f) => f.on)));
     const ids = new Set(fresh.map((f) => f.id));
     const t1 = setTimeout(() => setShaking(new Set()), 300);
-    const t2 = setTimeout(() => setPopups((p) => p.filter((x) => !ids.has(x.id))), 900);
+    const longest = Math.max(...fresh.map((f) => f.delay ?? 0));
+    const t2 = setTimeout(() => setPopups((p) => p.filter((x) => !ids.has(x.id))), 900 + longest);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -82,7 +91,7 @@ export function Popups({ popups, on }: { popups: Popup[]; on: number | 'actor' }
       {popups
         .filter((p) => p.on === on)
         .map((p) => (
-          <span key={p.id} className={`popup popup-${p.kind}`}>
+          <span key={p.id} className={`popup popup-${p.kind}`} style={p.delay ? { animationDelay: `${p.delay}ms` } : undefined}>
             {p.text}
           </span>
         ))}

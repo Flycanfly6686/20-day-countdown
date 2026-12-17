@@ -3025,3 +3025,15 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 }
 .slot.auto .slot-no { background: var(--handle, #3b74c4); }
 .slot-note { margin: 12px 0 4px; font-size: 12px; }
+
+/* 心法剩餘回合 */
+.chip.power .power-left { margin-left: 4px; font-size: 0.8em; opacity: 0.75; }
+.chip.power.last { animation: power-fading 1.2s ease-in-out infinite; }
+.chip.power.last .power-left { color: #e0604f; opacity: 1; }
+@keyframes power-fading { 50% { opacity: 0.55; } }
+
+/* 結束回合：推託作廢 */
+.popup-expire { color: #f4efe2; background: #6d6a63; padding: 1px 6px; font-size: 15px; top: 55%; left: 100%; margin-left: 6px; white-space: nowrap; text-shadow: none; box-shadow: 2px 2px 0 var(--ink); z-index: 30; animation: popup-side 1.2s steps(8) both; }
+@keyframes popup-side { from { transform: translate(0, 0); opacity: 1; } 70% { opacity: 1; } to { transform: translate(0, -36px); opacity: 0; } }
+.popup-block { white-space: nowrap; }
+.chip .block-note { margin-left: 4px; font-size: 0.75em; opacity: 0.7; }
