@@ -558,6 +558,13 @@ hr {
 
 .card.disabled {
   filter: grayscale(0.6) brightness(0.92);
+  /* 傳說卡的發光動畫也改 filter，會蓋掉灰階：打不出去時停掉 */
+  animation: none;
+}
+
+.card.disabled .card-art::before {
+  animation: none;
+  opacity: 0;
 }
 
 /* 被選取（交接）：綠色粗框＋浮起＋右上角勾勾章，和傳說卡的金框區分 */
