@@ -3047,3 +3047,12 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .shred-group { margin: 12px 0 6px; font-size: 15px; }
 .shred-group.chores { color: #a0522d; }
 .pool.shred-chores { background: #fff4d6; border: 2px dashed #c9a64b; padding: 8px; }
+
+/* 備份／還原 */
+.backup h3 { margin: 14px 0 6px; font-size: 16px; }
+.backup textarea { width: 100%; box-sizing: border-box; font: 12px/1.4 monospace; padding: 6px; border: 2px solid var(--ink); background: #fffdf6; resize: vertical; word-break: break-all; }
+.backup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.backup-actions label.btn { cursor: pointer; }
+.backup-ok { color: #2f7a4b; }
+.backup-warn { color: #b8442f; }
+.backup .panel > .btn:last-child { margin-top: 14px; }

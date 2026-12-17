@@ -242,3 +242,75 @@ export function addToAlbum(ids: string[], store: Storage | null = storage()): st
   }
   return next;
 }
+
+// ---------- 備份／還原（匯出、匯入） ----------
+
+const PREFIX = 'resign-countdown-20.';
+const BACKUP_TAG = 'RC20-';
+
+export interface BackupInfo {
+  /** 匯出時間 */
+  at: number;
+  /** 原始 localStorage 內容（不含前綴的 key → 值） */
+  data: Record<string, string>;
+  /** 裡面有幾個存檔（自動＋手動） */
+  saves: number;
+}
+
+function toBase64(text: string): string {
+  const bytes = new TextEncoder().encode(text);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+function fromBase64(code: string): string {
+  const bin = atob(code);
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
+}
+
+/** 把這台裝置上這個遊戲的所有資料（存檔、解鎖難度、回憶相簿、設定）打包成一串備份碼 */
+export function exportBackup(store: Storage | null = storage()): string {
+  const data: Record<string, string> = {};
+  if (store) {
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k?.startsWith(PREFIX)) data[k.slice(PREFIX.length)] = store.getItem(k) ?? '';
+    }
+  }
+  return BACKUP_TAG + toBase64(JSON.stringify({ app: 'resign-countdown-20', v: 1, at: Date.now(), data }));
+}
+
+/** 解析備份碼；格式不對回傳錯誤訊息 */
+export function parseBackup(code: string): BackupInfo | string {
+  const text = code.replace(/\s+/g, '');
+  if (!text) return '請先貼上備份碼';
+  if (!text.startsWith(BACKUP_TAG)) return '這不是《離職倒數 20 天》的備份碼';
+  try {
+    const obj = JSON.parse(fromBase64(text.slice(BACKUP_TAG.length)));
+    if (obj?.app !== 'resign-countdown-20' || typeof obj.data !== 'object' || obj.data === null) return '備份碼內容看不懂';
+    const data: Record<string, string> = {};
+    for (const [k, v] of Object.entries(obj.data)) if (typeof v === 'string') data[k] = v;
+    const saves = Object.keys(data).filter((k) => k.startsWith('save.')).length;
+    return { at: Number(obj.at) || 0, data, saves };
+  } catch {
+    return '備份碼不完整或壞掉了（可能少複製到一段）';
+  }
+}
+
+/** 用備份整個取代這台裝置上的資料 */
+export function importBackup(info: BackupInfo, store: Storage | null = storage()): boolean {
+  if (!store) return false;
+  try {
+    const old: string[] = [];
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (k?.startsWith(PREFIX)) old.push(k);
+    }
+    for (const k of old) store.removeItem(k);
+    for (const [k, v] of Object.entries(info.data)) store.setItem(PREFIX + k, v);
+    return true;
+  } catch {
+    return false;
+  }
+}

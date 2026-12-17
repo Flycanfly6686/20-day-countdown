@@ -4,7 +4,7 @@ import { DIFFICULTIES, DIFFICULTY_ORDER, difficultyDef, type Difficulty } from '
 import { AudioSliders } from './AudioControl';
 import { useOpenHelp } from './Help';
 import { PixelSprite } from './PixelSprite';
-import { AUTO, autoInProgress, deleteSlot, hasAnySave, isUnlocked, listSlots, loadCleared, loadSlot, saveSlot, SLOT_COUNT, type RunState, type SaveData, type SlotId } from './save';
+import { AUTO, autoInProgress, deleteSlot, exportBackup, hasAnySave, importBackup, isUnlocked, listSlots, loadCleared, loadSlot, parseBackup, saveSlot, SLOT_COUNT, type RunState, type SaveData, type SlotId } from './save';
 import { AVATARS } from './sprites';
 
 const CAST = ['wang', 'shufu', 'fuli', 'ying_normal', 'bot_confident', 'yage', 'jing', 'yujia'];
@@ -42,9 +42,10 @@ interface MenuProps {
   onLoad: () => void;
   onContinue: () => void;
   onAlbum: () => void;
+  onBackup: () => void;
 }
 
-export function MainMenu({ onNew, onLoad, onContinue, onAlbum }: MenuProps) {
+export function MainMenu({ onNew, onLoad, onContinue, onAlbum, onBackup }: MenuProps) {
   const openHelp = useOpenHelp();
   const auto = autoInProgress();
   const hasAny = hasAnySave();
@@ -81,6 +82,9 @@ export function MainMenu({ onNew, onLoad, onContinue, onAlbum }: MenuProps) {
           </button>
           <button type="button" className="btn big" onClick={onAlbum}>
             📷 回憶相簿
+          </button>
+          <button type="button" className="btn big" onClick={onBackup}>
+            💾 備份／還原
           </button>
           <button type="button" className="btn big" onClick={openHelp}>
             📖 遊戲說明
@@ -278,6 +282,123 @@ export function LoadScreen({ onPick, onBack }: { onPick: (slot: SlotId) => void;
           {row(AUTO, '自動存檔', auto)}
           <p className="dim slot-note">手動存檔（在遊戲裡按「📥 存檔」存的）：讀取後從那裡接著玩，之後的進度存在「自動存檔」，這一格不會被改掉。</p>
           {Array.from({ length: SLOT_COUNT }, (_, i) => row(i, `存檔 ${i + 1}`, slots[i]))}
+          <button type="button" className="btn" onClick={onBack}>← 回主畫面</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function stamp(t: number): string {
+  const d = new Date(t);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** 備份／還原：把整個遊戲資料匯出成備份碼，或貼上備份碼還原（換手機、換瀏覽器用） */
+export function BackupScreen({ onBack, onRestored }: { onBack: () => void; onRestored: () => void }) {
+  const [code] = useState(() => exportBackup());
+  const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('');
+  const [input, setInput] = useState('');
+  const [confirm, setConfirm] = useState(false);
+  const [done, setDone] = useState<'' | 'ok' | 'fail'>('');
+  const parsed = input.trim() ? parseBackup(input) : null;
+  const info = parsed && typeof parsed !== 'string' ? parsed : null;
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied('ok');
+    } catch {
+      // 不支援剪貼簿：選取文字讓玩家自己複製
+      const el = document.querySelector<HTMLTextAreaElement>('.backup-code');
+      el?.select();
+      setCopied('fail');
+    }
+  }
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([code], { type: 'text/plain' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `離職倒數20天-備份-${stamp(Date.now()).replace(/[/: ]/g, '')}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function pickFile(file: File | undefined) {
+    if (!file) return;
+    file.text().then((t) => {
+      setInput(t);
+      setConfirm(false);
+    });
+  }
+
+  function restore() {
+    if (!info) return;
+    if (!confirm) {
+      setConfirm(true);
+      return;
+    }
+    setDone(importBackup(info) ? 'ok' : 'fail');
+    setConfirm(false);
+  }
+
+  return (
+    <div className="page menu-page">
+      <div className="window narrow backup">
+        <div className="titlebar">
+          <span>💾 備份／還原</span>
+          <span className="win-btns"><i /><i /><i /></span>
+        </div>
+        <div className="panel">
+          <p className="dim">存檔放在這個瀏覽器裡，清除瀏覽資料、換手機或換瀏覽器就會不見。先匯出備份碼存起來，到新的地方再匯入。</p>
+
+          <h3>📤 匯出</h3>
+          <p className="dim">包含自動存檔、手動存檔、已解鎖的難度、回憶相簿和設定。</p>
+          <textarea className="backup-code" readOnly rows={3} value={code} onFocus={(e) => e.currentTarget.select()} />
+          <div className="backup-actions">
+            <button type="button" className="btn primary" onClick={copy}>📋 複製備份碼</button>
+            <button type="button" className="btn" onClick={download}>⬇ 下載備份檔</button>
+            {copied === 'ok' && <span className="backup-ok">✅ 已複製，貼到記事本或傳給自己</span>}
+            {copied === 'fail' && <span className="backup-warn">沒辦法自動複製，已幫你選取，請手動複製</span>}
+          </div>
+
+          <h3>📥 匯入</h3>
+          {done === 'ok' ? (
+            <div className="backup-done">
+              <p className="backup-ok">✅ 還原完成！</p>
+              <button type="button" className="btn primary" onClick={onRestored}>回主畫面 →</button>
+            </div>
+          ) : (
+            <>
+              <textarea
+                className="backup-input"
+                rows={3}
+                placeholder="把備份碼貼在這裡（RC20- 開頭）"
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value);
+                  setConfirm(false);
+                  setDone('');
+                }}
+              />
+              <div className="backup-actions">
+                <label className="btn">
+                  📄 選擇備份檔
+                  <input type="file" accept=".txt,text/plain" hidden onChange={(e) => pickFile(e.target.files?.[0])} />
+                </label>
+                <button type="button" className={`btn ${confirm ? 'end-danger' : 'primary'}`} disabled={!info} onClick={restore}>
+                  {confirm ? '確定取代！' : '還原這份備份'}
+                </button>
+              </div>
+              {typeof parsed === 'string' && <p className="backup-warn">⚠ {parsed}</p>}
+              {info && <p className="dim">備份時間 {info.at ? stamp(info.at) : '不明'}，裡面有 {info.saves} 個存檔。</p>}
+              {confirm && <p className="backup-warn">⚠ 這台裝置上目前的存檔、解鎖進度和相簿都會被這份備份取代，無法復原。再按一次「確定取代！」。</p>}
+              {done === 'fail' && <p className="backup-warn">⚠ 還原失敗：瀏覽器不讓遊戲寫入資料（可能是無痕模式或空間不足）。</p>}
+            </>
+          )}
+
           <button type="button" className="btn" onClick={onBack}>← 回主畫面</button>
         </div>
       </div>

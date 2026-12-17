@@ -2,8 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { App } from './App';
 import { freshRun, startDay } from './flow';
-import { LoadScreen, MainMenu, NewGameScreen, SaveDialog } from './MainMenu';
-import { AUTO, autoInProgress, loadSlot, migrateToAuto, saveSlot } from './save';
+import { BackupScreen, LoadScreen, MainMenu, NewGameScreen, SaveDialog } from './MainMenu';
+import { addToAlbum, AUTO, autoInProgress, exportBackup, importBackup, loadAlbum, loadCleared, loadSlot, markCleared, migrateToAuto, parseBackup, saveSlot } from './save';
 
 class MemoryStorage {
   private data = new Map<string, string>();
@@ -56,7 +56,7 @@ describe('手動存檔', () => {
     const text = renderToString(<LoadScreen onPick={() => {}} onBack={() => {}} />).replace(/<!-- -->/g, '');
     expect(text).toContain('自動存檔');
     for (let i = 1; i <= 5; i++) expect(text).toContain(`存檔 ${i}`);
-    const menu = renderToString(<MainMenu onNew={() => {}} onLoad={() => {}} onContinue={() => {}} onAlbum={() => {}} />);
+    const menu = renderToString(<MainMenu onNew={() => {}} onLoad={() => {}} onContinue={() => {}} onAlbum={() => {}} onBackup={() => {}} />);
     expect(menu).toContain('繼續');
   });
 
@@ -84,5 +84,48 @@ describe('手動存檔', () => {
     const html = renderToString(<App initial={{ ...r, phase: 'map', story: undefined }} />);
     expect(html).toContain('存檔');
     expect(html).toContain('回主畫面');
+  });
+});
+
+describe('備份／還原', () => {
+  beforeEach(() => {
+    Object.defineProperty(globalThis, 'localStorage', { value: new MemoryStorage(), configurable: true });
+  });
+
+  it('匯出再匯入：存檔、解鎖難度、相簿都還原（含中文）', () => {
+    const run = startDay(freshRun(6), 1);
+    saveSlot(AUTO, run);
+    saveSlot(2, run);
+    markCleared('normal');
+    addToAlbum(['m01']);
+    const code = exportBackup();
+    expect(code.startsWith('RC20-')).toBe(true);
+
+    // 換到一台全新的裝置（還有一點別的舊資料）
+    Object.defineProperty(globalThis, 'localStorage', { value: new MemoryStorage(), configurable: true });
+    saveSlot(4, run);
+    const info = parseBackup(`  ${code.slice(0, 20)}\n${code.slice(20)}  `);
+    if (typeof info === 'string') throw new Error(info);
+    expect(info.saves).toBe(2);
+    expect(importBackup(info)).toBe(true);
+    expect(loadSlot(AUTO)?.run.day).toBe(run.day);
+    expect(loadSlot(2)?.run.deck).toEqual(run.deck);
+    expect(loadSlot(4)).toBeNull(); // 整個取代
+    expect(loadCleared()).toContain('normal');
+    expect(loadAlbum()).toContain('m01');
+    expect(JSON.stringify(loadSlot(AUTO)?.run)).toBe(JSON.stringify(run));
+  });
+
+  it('看不懂的備份碼回傳錯誤訊息', () => {
+    expect(parseBackup('')).toBe('請先貼上備份碼');
+    expect(parseBackup('hello')).toContain('不是');
+    expect(parseBackup('RC20-%%%')).toContain('壞掉');
+    expect(parseBackup('RC20-' + btoa('{"app":"other"}'))).toContain('看不懂');
+  });
+
+  it('主選單有備份按鈕，備份畫面顯示備份碼', () => {
+    saveSlot(AUTO, startDay(freshRun(6), 1));
+    expect(renderToString(<MainMenu onNew={() => {}} onLoad={() => {}} onContinue={() => {}} onAlbum={() => {}} onBackup={() => {}} />)).toContain('備份／還原');
+    expect(renderToString(<BackupScreen onBack={() => {}} onRestored={() => {}} />)).toContain('RC20-');
   });
 });

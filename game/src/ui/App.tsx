@@ -54,7 +54,7 @@ import {
 } from './flow';
 import { GachaScreen } from './GachaScreen';
 import { Help, OpenHelpContext, useOpenHelp } from './Help';
-import { LoadScreen, MainMenu, NewGameScreen, SaveDialog } from './MainMenu';
+import { BackupScreen, LoadScreen, MainMenu, NewGameScreen, SaveDialog } from './MainMenu';
 import { PixelSprite } from './PixelSprite';
 import { addToAlbum, AUTO, isUnlocked, loadSlot, markCleared, migrateToAuto, saveSlot, type RunState, type SlotId } from './save';
 import { Tutorial } from './Tutorial';
@@ -62,7 +62,7 @@ import { installAudio, play, setMusic, type Track } from './audio';
 import { AVATARS } from './sprites';
 import { StoryScene } from './StoryScene';
 
-type Screen = { kind: 'menu' } | { kind: 'new' } | { kind: 'load' } | { kind: 'album' } | { kind: 'game' };
+type Screen = { kind: 'menu' } | { kind: 'new' } | { kind: 'load' } | { kind: 'album' } | { kind: 'backup' } | { kind: 'game' };
 
 /** initial：直接從某個進度開始（測試用） */
 export function App({ initial }: { initial?: RunState } = {}) {
@@ -157,10 +157,13 @@ function Game({ initial }: { initial?: RunState }) {
         onLoad={() => setScreen({ kind: 'load' })}
         onContinue={() => loadGame(AUTO)}
         onAlbum={() => setScreen({ kind: 'album' })}
+        onBackup={() => setScreen({ kind: 'backup' })}
       />
     );
   }
   if (screen.kind === 'album') return <Album onBack={() => setScreen({ kind: 'menu' })} />;
+  // 還原後重新載入：音量、教學紀錄等設定也一起換成備份裡的
+  if (screen.kind === 'backup') return <BackupScreen onBack={() => setScreen({ kind: 'menu' })} onRestored={() => window.location.reload()} />;
   if (screen.kind === 'new') return <NewGameScreen onStart={newGame} onBack={() => setScreen({ kind: 'menu' })} />;
   if (screen.kind === 'load') return <LoadScreen onPick={loadGame} onBack={() => setScreen({ kind: 'menu' })} />;
 
