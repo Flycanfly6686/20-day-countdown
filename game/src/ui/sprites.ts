@@ -46,9 +46,9 @@ const YING_BASE: Sprite = [
   '...hhhhhhhhhh...',
   '..phhhhhhhhhhp..',
   '..phsssssssshp..',
-  '..pssssssssssp..',
-  '..sseesssseess..',
-  '..ssssssssssss..',
+  '..pkkkksskkkkp..', // 黑框眼鏡：上框
+  '..skeskkkkseks..', // 鏡框＋眼睛＋鼻樑（鏡片裡留一格皮膚，才不像墨鏡）
+  '..skkkksskkkks..', // 下框
   '..sssssmmsssss..',
   '...ssssssssss...',
   '....ssssssss....',
@@ -88,14 +88,14 @@ const recolor = (sprite: Sprite, from: string, to: string): Sprite =>
 export const AVATARS: Record<string, Sprite> = {
   ying_normal: YING_BASE,
   ying_tired: variant(YING_BASE, {
-    6: '..sskksssskkss..',
-    7: '..sddssssssdds..',
+    6: '..skddkkkkddks..', // 鏡片後面是黑眼圈
     8: '..ssssmmmmssss..',
   }),
   ying_broken: variant(YING_BASE, {
     1: '...h.hhhhhh.h...',
-    6: '..skeksssskeks..',
-    7: '..sddssssssdds..',
+    5: '..pkkkksskwkkp..', // 右邊鏡片裂了
+    6: '..skeskkkkweks..',
+    7: '..skkkksskkwks..',
     8: '..ssssmmmmssss..',
     9: '...sssmssmsss...',
   }),
