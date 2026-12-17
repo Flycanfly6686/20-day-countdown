@@ -9,7 +9,7 @@ export type EventEffect =
   /** 交接進度（直接加在戰鬥累積的保底上，不受保底上限限制） */
   | { handover: number }
   | { addCard: string }
-  /** 打開碎紙機：丟掉一張牌 */
+  /** 打開碎紙機：丟掉不要的牌（一次最多 SHRED_MAX 張） */
   | { shred: true }
   /** 額外抽卡 */
   | { pulls: number };
@@ -58,7 +58,7 @@ export const EVENTS: PantryEvent[] = [
     title: '茶水間的碎紙機',
     line: '茶水間角落有一台碎紙機，旁邊貼著：「機密文件請碎掉」。你看了看自己的待辦清單。',
     choices: [
-      { label: '碎掉最多 3 張牌', result: '碎紙機發出滿足的聲音。', effects: [{ shred: true }] },
+      { label: '碎掉不要的牌', result: '碎紙機發出滿足的聲音。', effects: [{ shred: true }] },
       { label: '算了（精神 +2）', result: '你泡了杯茶，什麼都沒碎。', effects: [{ sanity: 2 }] },
     ],
   },

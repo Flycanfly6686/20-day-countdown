@@ -14,7 +14,7 @@ export const NODE_INFO: Record<NodeKind, { icon: string; title: string; desc: st
   routine: { icon: '📋', title: '例行公事', desc: '一般工作。打完抽 1 張卡起跳。' },
   urgent: { icon: '🔥', title: '臨時需求', desc: '比較難，但抽卡券多 1 張。' },
   pantry: { icon: '☕', title: '茶水間', desc: '遇到同事，發生一件小事。' },
-  lunch: { icon: '🍱', title: '午休', desc: '回精神，或把一張牌丟進碎紙機。' },
+  lunch: { icon: '🍱', title: '午休', desc: '回精神，或用碎紙機丟掉不要的牌。' },
   meeting: { icon: '📦', title: '交接會議', desc: '這次最多可以交 5 張牌給小桓。' },
   boss: { icon: '👔', title: '週五 Boss', desc: '這週最大的麻煩。打完開交接會議。' },
   dayoff: { icon: '🏖️', title: '特休', desc: '驗收前一天，四選一。' },
