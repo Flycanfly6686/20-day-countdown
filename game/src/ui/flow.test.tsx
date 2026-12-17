@@ -116,3 +116,19 @@ describe('帶回家的雜事', () => {
     expect(html).toContain('碎紙機');
   });
 });
+
+describe('碎紙機', () => {
+  it('雜事排在最前面，另外分一區', () => {
+    const r = { ...freshRun(1), phase: 'shred' as const };
+    const deck = [...r.deck];
+    deck.splice(3, 0, 'meeting_notes');
+    deck.push('forwarded_ai_article');
+    const html = renderToString(<App initial={{ ...r, deck }} />);
+    const head = html.indexOf('張：建議先丟');
+    expect(head).toBeGreaterThan(-1);
+    const others = html.indexOf('其他牌');
+    expect(html.indexOf('會議記錄')).toBeGreaterThan(head);
+    expect(html.indexOf('會議記錄')).toBeLessThan(others);
+    expect(html.indexOf('王老大轉傳的 AI 文章')).toBeLessThan(others);
+  });
+});

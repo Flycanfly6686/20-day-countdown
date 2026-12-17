@@ -137,6 +137,10 @@ export function LunchScreen({ run, onEat, onShred }: { run: RunState; onEat: () 
 
 export function ShredScreen({ run, onShred }: { run: RunState; onShred: (index: number | null) => void }) {
   const canShred = run.deck.length > MIN_DECK;
+  // 雜事排最前面；onShred 仍然用牌組裡原本的位置
+  const entries = run.deck.map((id, i) => ({ id, i }));
+  const chores = entries.filter((e) => isChore(e.id));
+  const others = entries.filter((e) => !isChore(e.id));
   return (
     <div className="window">
       <Bar title="🗑 碎紙機" />
@@ -145,8 +149,19 @@ export function ShredScreen({ run, onShred }: { run: RunState; onShred: (index: 
         <button type="button" className="btn" onClick={() => onShred(null)}>
           算了，不碎了 →
         </button>
+        {chores.length > 0 && (
+          <>
+            <h3 className="shred-group chores">📎 雜事 {chores.length} 張：建議先丟</h3>
+            <div className="pool shred-chores">
+              {chores.map(({ id, i }) => (
+                <CardView key={i} card={getCard(id)} footer="🗑 碎掉這張" onClick={canShred ? () => onShred(i) : undefined} />
+              ))}
+            </div>
+            <h3 className="shred-group">其他牌</h3>
+          </>
+        )}
         <div className="pool">
-          {run.deck.map((id, i) => (
+          {others.map(({ id, i }) => (
             <CardView key={i} card={getCard(id)} footer="🗑 碎掉這張" onClick={canShred ? () => onShred(i) : undefined} />
           ))}
         </div>

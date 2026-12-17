@@ -3042,3 +3042,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 .day-note.chores-note { background: #fff4d6; color: var(--ink); text-shadow: none; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); padding: 6px 10px; max-width: 900px; }
 .day-note.chores-note .dim { margin-left: 6px; }
 .event-choice .choice-note { display: block; margin-top: 4px; font-size: 0.8em; color: #a0522d; }
+
+/* 碎紙機：雜事排前面 */
+.shred-group { margin: 12px 0 6px; font-size: 15px; }
+.shred-group.chores { color: #a0522d; }
+.pool.shred-chores { background: #fff4d6; border: 2px dashed #c9a64b; padding: 8px; }
