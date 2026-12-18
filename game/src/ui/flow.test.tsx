@@ -28,6 +28,7 @@ import {
 } from './flow';
 import type { RunState } from './save';
 import { MAX_SANITY } from '../engine/run';
+import { SCENES } from '../story/scenes';
 
 function playBattle(s: CombatState): CombatState {
   while (s.status === 'playing' && s.turn <= 40) s = endTurn(aiPlayTurn(s));
@@ -183,13 +184,26 @@ describe('週末回滿、失敗從週一重來', () => {
     const dead: RunState = { ...mon, day: 8, deck: [...mon.deck, 'grind'], given: ['grind'], sanity: 0, collapsed: true, phase: 'result', battle: null };
     expect(canRetryWeek(dead)).toBe(true);
     expect(renderToString(<App initial={dead} />).replace(/<!-- -->/g, '')).toContain('從第 2 週・週一重來（精神 60/60）');
-    const again = retryWeek(dead);
+    const dream = retryWeek(dead);
+    expect(dream.phase).toBe('story');
+    expect(dream.story?.id).toBe('wake-collapse');
+    expect(renderToString(<App initial={dream} />)).not.toContain('Error');
+    let again = dream;
+    for (let i = 0; i < 80 && again.story?.id === 'wake-collapse'; i++) again = afterStory(again);
     expect(again.day).toBe(5);
     expect(again.collapsed).toBe(false);
     expect(again.sanity).toBe(MAX_SANITY);
     expect(again.deck).toEqual(mon.weekStart!.deck);
     expect(again.given).toEqual(mon.weekStart!.given);
     expect(again.weekStart?.day).toBe(5);
+  });
+
+  it('夢醒劇情依失敗原因：崩潰、被慰留、驗收沒過', () => {
+    const mon = startDay(afterStory(freshRun(4)), 0);
+    expect(retryWeek({ ...mon, collapsed: true }).story?.id).toBe('wake-collapse');
+    expect(retryWeek({ ...mon, retained: true }).story?.id).toBe('wake-retained');
+    expect(retryWeek({ ...mon, finalResult: 'lost' }).story?.id).toBe('wake-final');
+    for (const id of ['wake-collapse', 'wake-retained', 'wake-final']) expect(SCENES[id], id).toBeDefined();
   });
 
   it('第 1 週也有重來點；贏了或舊存檔沒有重來點就不顯示', () => {

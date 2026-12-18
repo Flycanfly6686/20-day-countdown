@@ -528,6 +528,66 @@ export function epilogueScene(collected: string[], ending: EndingId): Scene {
   return { id: 'epilogue', cmds };
 }
 
+/** 失敗後從週一重來：原來是一場夢（依失敗原因各一段） */
+export const WAKE_SCENES: Scene[] = [
+  {
+    id: 'wake-collapse',
+    cmds: [
+      { bg: 'home', light: 'night' },
+      { say: '……嗶。嗶。嗶。' },
+      { shake: true },
+      { show: 'ying', at: 'center', face: 'shock' },
+      { emote: 'ying', mark: '！' },
+      { say: '（猛然坐起）……我不是倒在工位上了嗎？', who: 'ying' },
+      { bg: 'home', light: 'day' },
+      { say: '手機螢幕亮著：週一 07:30。鬧鐘響第三次了。' },
+      { face: 'ying', to: 'tired' },
+      { say: '……是夢。在夢裡把這禮拜的工作做了一遍，然後崩潰了一遍。', who: 'ying' },
+      { say: '枕頭邊的筆電還開著。Slack：0 則未讀。暫時。' },
+      { face: 'ying', to: 'normal' },
+      { say: '好。這次我知道哪裡會出事了。', who: 'ying' },
+    ],
+  },
+  {
+    id: 'wake-retained',
+    cmds: [
+      { bg: 'home', light: 'night' },
+      { show: 'wang', at: 'center', face: 'smug' },
+      { say: '「那就再留一年吧，加薪 3%，下個月生效！」', who: 'wang' },
+      { hide: 'wang' },
+      { shake: true },
+      { show: 'ying', at: 'center', face: 'shock' },
+      { emote: 'ying', mark: '！' },
+      { say: '不要！！', who: 'ying' },
+      { bg: 'home', light: 'day' },
+      { say: '……房間裡只有你自己，冷氣滴滴答答。手機：週一 07:30。' },
+      { face: 'ying', to: 'angry' },
+      { emote: 'ying', mark: '💢' },
+      { say: '連在夢裡都被慰留。王老大的話術已經可以入侵睡眠了。', who: 'ying' },
+      { face: 'ying', to: 'normal' },
+      { say: '離職信還在寄件備份裡。這次，我不會點頭。', who: 'ying' },
+    ],
+  },
+  {
+    id: 'wake-final',
+    cmds: [
+      { bg: 'meeting', light: 'evening' },
+      { show: 'bot', at: 'right', face: 'crashed' },
+      { say: '投影幕上，小桓的 demo 卡在藍底白字。客戶「國軍」緩緩站起來。' },
+      { say: '「這，就是你們的交接成果？」' },
+      { hide: 'all' },
+      { shake: true },
+      { bg: 'home', light: 'day' },
+      { show: 'ying', at: 'center', face: 'shock' },
+      { emote: 'ying', mark: '！' },
+      { say: '——哈啊！', who: 'ying' },
+      { say: '週一 07:30。驗收還沒開始，小桓也還沒當機。' },
+      { face: 'ying', to: 'smug' },
+      { say: '還來得及。這禮拜，把它教到能自己扛。', who: 'ying' },
+    ],
+  },
+];
+
 export const SCENES: Record<string, Scene> = Object.fromEntries(
-  [OPENING, ...MORNINGS, ...MORE_MORNINGS, RETAINED_SCENE, ...BOSS_INTROS, ...WEEKENDS, DAYOFF_SCENE, FINAL_MORNING, FLASHBACK].map((s) => [s.id, s]),
+  [OPENING, ...MORNINGS, ...MORE_MORNINGS, RETAINED_SCENE, ...BOSS_INTROS, ...WEEKENDS, DAYOFF_SCENE, FINAL_MORNING, FLASHBACK, ...WAKE_SCENES].map((s) => [s.id, s]),
 );

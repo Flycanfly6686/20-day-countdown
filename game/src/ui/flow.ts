@@ -127,10 +127,15 @@ export function startDay(r: RunState, day: number): RunState {
 
 export { canRetryWeek } from './save';
 
-/** 從失敗那週的週一早上重來 */
+/** 重來前的夢醒劇情：依失敗原因 */
+export function wakeSceneOf(r: RunState): string {
+  return r.retained ? 'wake-retained' : r.collapsed ? 'wake-collapse' : 'wake-final';
+}
+
+/** 從失敗那週的週一早上重來：先夢醒，再開始那天 */
 export function retryWeek(r: RunState): RunState {
   if (!r.weekStart) return r;
-  return startDay(r.weekStart, r.weekStart.day);
+  return story(r.weekStart, wakeSceneOf(r), { kind: 'start', day: r.weekStart.day });
 }
 
 /** 進入今天的行程：固定行程直接開始，否則去月曆選 */
