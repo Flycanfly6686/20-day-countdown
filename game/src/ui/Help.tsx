@@ -294,6 +294,15 @@ export function HelpContent({ tab, onClose }: { tab: Tab; onClose: () => void })
                 <CardView key={c.id} card={c} />
               ))}
           </div>
+          <h4>💀 地獄專屬卡</h4>
+          <p className="dim">只會在地獄模式的下班抽卡出現，卡片類型前面有 💀。困難卡是「加」，地獄卡是「乘」。</p>
+          <div className="help-cards">
+            {allCards()
+              .filter((c) => c.hellOnly)
+              .map((c) => (
+                <CardView key={c.id} card={c} />
+              ))}
+          </div>
           <Row icon="⬆" title="強化過的牌">升級套件強化的牌名字後面會多一個「+」，處理／推託 +{UPGRADE_BONUS}，整局保留，也可以交給小桓。</Row>
         </>
       );

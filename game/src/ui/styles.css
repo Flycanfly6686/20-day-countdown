@@ -2651,6 +2651,7 @@ hr {
   font-weight: bold;
 }
 .card.hard-only .card-type-tag::before { content: '🔥 '; }
+.card.hell-only .card-type-tag::before { content: '💀 '; }
 .card.upgraded .card-ribbon { background: linear-gradient(90deg, #c8402f, #e08a2c); }
 @media (max-width: 640px) {
   .difficulty-picker { grid-template-columns: 1fr; }

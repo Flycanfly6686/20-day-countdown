@@ -28,7 +28,7 @@ function uid(s: CombatState, cardId: string): number {
 
 const HARD_IDS = [
   'on_a_roll', 'overdrive', 'combo', 'refactor', 'automation_script', 'code_review', 'abstraction', 'upgrade_kit',
-  'reply_one_by_one', 'bug_bash', 'for_loop', 'multitask',
+  'reply_one_by_one', 'bug_bash', 'for_loop', 'google_it', 'third_coffee',
 ];
 
 describe('難度', () => {

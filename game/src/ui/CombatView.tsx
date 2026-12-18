@@ -33,6 +33,7 @@ function Forecast({ state }: { state: CombatState }) {
   if (f.pressure > 0) rows.push(['💢 施壓', f.blocked > 0 ? `${f.pressure}（推託擋 ${f.blocked}，扣 ${f.pressure - f.blocked}）` : `${f.pressure}`]);
   if (f.deadline > 0) rows.push(['⏰ 到期', `${f.deadline}（擋不住）`]);
   if (f.chores > 0) rows.push(['📎 手上的雜事', `${f.chores}`]);
+  if (f.crunch > 0) rows.push(['⏰ 死線前一晚', `${f.crunch}（擋不住）`]);
   if (f.waver > 0) rows.push(['🪤 動搖', `+${f.waver}`]);
   if (state.block > f.blocked) rows.push(['🛡️ 推託作廢', `${state.block - f.blocked}（用不完的推託不會留到下回合）`]);
   return (
@@ -109,6 +110,7 @@ export function ActorPanel({ state, face, name, label, popups, shaking }: {
             );
           })}
           {(state.handleBonusTurn ?? 0) > 0 && <span className="chip power" title="這回合處理牌每一下處理的加成">📈 越做越順 +{state.handleBonusTurn}</span>}
+          {(state.handleMultTurn ?? 0) > 0 && <span className="chip power" title={`這回合處理牌每一下翻倍，回合結束失去 ${state.crunchCost ?? 0} 精神`}>⏰ 死線前一晚 ×{1 + state.handleMultTurn!}</span>}
           {(state.nextHandleAll ?? 0) > 0 && <span className="chip power" title="下一張處理牌會打全部工作">🔁 重構待命{state.nextHandleAll! > 1 ? ` ×${state.nextHandleAll}` : ''}</span>}
           {(state.replayNext ?? 0) > 0 && <span className="chip power" title="下一張牌會再執行一次">🔍 Code Review 待命{state.replayNext! > 1 ? ` ×${state.replayNext}` : ''}</span>}
         </div>

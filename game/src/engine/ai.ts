@@ -1,4 +1,4 @@
-import { canPlay, canUpgrade, damagePer, damageTimes, isMultiHit, effectiveCost, getCard, getIntent, handleBonus, playCard, pressureOf, secondTarget } from './combat';
+import { canPlay, canUpgrade, damagePer, damageTimes, handleMult, isMultiHit, effectiveCost, getCard, getIntent, handleBonus, playCard, pressureOf, secondTarget } from './combat';
 import type { CardDef, CombatState, EnemyState } from './types';
 
 /** 這回合敵人會造成的可擋壓力 */
@@ -27,7 +27,7 @@ function waverUrgency(s: CombatState): number {
 /** 這張牌現在打出去的總傷害（含連打與心流加成） */
 function damageOf(s: CombatState, e: Extract<CardDef['effects'][number], { type: 'damage' }>, card: CardDef): number {
   const mult = (s.replayNext ?? 0) > 0 ? 2 : 1;
-  return damagePer(s, e, handleBonus(s, card)) * damageTimes(s, e) * mult;
+  return damagePer(s, e, handleBonus(s, card), handleMult(s, card)) * damageTimes(s, e) * mult;
 }
 
 function singleDamage(s: CombatState, card: CardDef): number {
@@ -72,7 +72,7 @@ function scoreCard(s: CombatState, card: CardDef, target: EnemyState | undefined
         if (e.alsoOther && target) {
           const other = secondTarget(s, target);
           const left = other.uid === target.uid ? Math.max(0, other.workload - amount) : other.workload;
-          const extra = e.alsoOther + handleBonus(s, card);
+          const extra = (e.alsoOther + handleBonus(s, card)) * handleMult(s, card);
           score += Math.min(extra, left);
           if (other.uid !== target.uid && extra >= other.workload) score += 8 + intentPressure(other);
         }
@@ -102,11 +102,13 @@ function scoreCard(s: CombatState, card: CardDef, target: EnemyState | undefined
         score += 3 * e.amount;
         break;
       case 'energy': {
-        const others = s.hand.filter((c) => {
-          const cost = getCard(c.cardId).cost;
-          return cost !== null && cost > 0;
-        }).length;
-        score += others > 1 ? 4 * e.amount : 0;
+        // 手上其他牌的總費用超過現有體力，多的體力才用得到
+        const want = s.hand
+          .map((c) => getCard(c.cardId))
+          .filter((c) => c !== card && c.cost !== null && c.cost > 0 && c.type !== 'chore')
+          .reduce((n, c) => n + (c.cost ?? 0), 0);
+        const spare = s.energy - (card.cost ?? 0);
+        score += want > spare ? 4 * Math.min(e.amount, want - spare) : 0;
         break;
       }
       case 'loseSanity':
@@ -155,6 +157,16 @@ function scoreCard(s: CombatState, card: CardDef, target: EnemyState | undefined
       case 'upgrade':
         score += handCount(s, canUpgrade) > 0 ? 9 : 0;
         break;
+      case 'crunch': {
+        // 手上其他處理牌這回合能多打出多少；體力不夠打就不划算
+        const spare = s.energy - (card.cost ?? 0);
+        const extra = s.hand
+          .map((c) => getCard(c.cardId))
+          .filter((c) => c !== card && c.type === 'handle' && (c.cost ?? 99) <= spare)
+          .reduce((n, c) => n + singleDamage(s, c) + c.effects.filter((x) => x.type === 'damage' && x.target === 'all').length * 6, 0);
+        score += extra * 0.6 - e.cost * (s.sanity - e.cost <= 15 ? 4 : 1.2);
+        break;
+      }
       case 'slider':
         break;
     }

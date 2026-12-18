@@ -94,3 +94,71 @@ describe('網路上抄一下', () => {
     expect(lost[0]).toBe(3 + 3);
   });
 });
+
+describe('地獄專屬卡', () => {
+  it('多開視窗、死線前一晚只在地獄池；困難池沒有', async () => {
+    const { gachaPool, gachaPull } = await import('./run');
+    const { allCards } = await import('./combat');
+    expect(allCards().filter((c) => c.hellOnly).map((c) => c.id).sort()).toEqual(['crunch_night', 'multitask']);
+    expect(gachaPool('epic', true)).not.toContain('crunch_night');
+    expect(gachaPool('epic', true, true)).toContain('crunch_night');
+    expect(gachaPool('epic', true, true)).toContain('multitask');
+    for (let seed = 1; seed < 300; seed++) {
+      for (const id of gachaPull(seed, 3, 'hard')) expect(getCard(id).hellOnly, id).toBeUndefined();
+      for (const id of gachaPull(seed, 3, 'normal')) expect(getCard(id).hardOnly || getCard(id).hellOnly, id).toBeFalsy();
+    }
+  });
+});
+
+describe('死線前一晚', () => {
+  it('之後的處理牌每一下翻倍（加成算完再翻），回合結束扣 5 精神、下回合恢復', async () => {
+    const { endTurn, forecastEndTurn } = await import('./combat');
+    let s = setup(['on_a_roll', 'crunch_night', 'copy_paste', 'out_of_office', 'grind'], ['boss_wang']);
+    s = playCard(s, uid(s, 'on_a_roll'));
+    s = playCard(s, uid(s, 'crunch_night'));
+    expect(forecastEndTurn(s).crunch).toBe(5);
+    const inst = s.hand.find((c) => c.cardId === 'copy_paste')!;
+    expect(liveText(s, getCard('copy_paste'), inst)).toContain('處理 10 ×3');
+    let d: number;
+    [s, d] = hit(s, 'copy_paste');
+    expect(d).toBe((2 + 3) * 2 * 3);
+    // 推託牌、甩鍋牌不翻倍
+    s = playCard(s, uid(s, 'out_of_office'));
+    expect(s.block).toBe(12);
+    const before = s.sanity;
+    const press = forecastEndTurn(s);
+    s = endTurn(s);
+    expect(s.sanity).toBe(before - 5 - (press.pressure - press.blocked) - press.deadline);
+    expect(s.handleMultTurn).toBe(0);
+    expect(s.exhausted.some((c) => c.cardId === 'crunch_night')).toBe(true);
+  });
+
+  it('疊兩張是 ×3、扣 10', () => {
+    let s = setup(['crunch_night', 'crunch_night', 'grind']);
+    s = playCard(s, uid(s, 'crunch_night'));
+    s = playCard(s, uid(s, 'crunch_night'));
+    expect(s.crunchCost).toBe(10);
+    const [, d] = hit(s, 'grind');
+    expect(d).toBe(18);
+  });
+});
+
+describe('燃料牌', () => {
+  it('先 Google 一下 0 費抽 1；第三杯咖啡 0 費體力 +1、扣 2 精神；都會消耗', () => {
+    let s = setup(['google_it', 'third_coffee', 'grind', 'grind'], ['boss_wang'], { handSize: 2 });
+    const hand = s.hand.length;
+    const energy = s.energy;
+    const sanity = s.sanity;
+    if (s.hand.some((c) => c.cardId === 'google_it')) {
+      s = playCard(s, uid(s, 'google_it'));
+      expect(s.hand.length).toBe(hand);
+    }
+    while (!s.hand.some((c) => c.cardId === 'third_coffee')) s = playCard(s, s.hand[0].uid, s.enemies[0].uid);
+    const e0 = s.energy;
+    s = playCard(s, uid(s, 'third_coffee'));
+    expect(s.energy).toBe(e0 + 1);
+    expect(s.sanity).toBe(sanity - 2);
+    expect(energy).toBe(9);
+    expect(s.exhausted.map((c) => c.cardId)).toContain('third_coffee');
+  });
+});

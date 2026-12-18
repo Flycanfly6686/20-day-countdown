@@ -51,7 +51,9 @@ export type Effect =
   /** 手上費用最高的另一張牌，這回合費用變 0 */
   | { type: 'freeCostliest' }
   /** 永久強化手上一張處理／推託牌（數值 +UPGRADE_BONUS，戰後保留） */
-  | { type: 'upgrade' };
+  | { type: 'upgrade' }
+  /** 這回合之後打的處理牌，每一下翻倍（加成算完再翻）；回合結束失去 cost 精神 */
+  | { type: 'crunch'; cost: number };
 
 export interface CardDef {
   id: string;
@@ -72,6 +74,8 @@ export interface CardDef {
   handoverValue: number;
   /** 只在困難／地獄模式的抽卡池出現 */
   hardOnly?: boolean;
+  /** 只在地獄模式的抽卡池出現 */
+  hellOnly?: boolean;
   /** 戰鬥中變出來的牌，不會出現在抽卡池 */
   token?: boolean;
 }
@@ -160,6 +164,10 @@ export interface CombatState {
   cardsPlayedThisTurn?: number;
   /** 這回合處理牌的額外加成（越做越順） */
   handleBonusTurn?: number;
+  /** 這回合處理牌的翻倍層數（死線前一晚；1 層 ×2、2 層 ×3） */
+  handleMultTurn?: number;
+  /** 這回合結束要扣的精神（死線前一晚） */
+  crunchCost?: number;
   /** 接下來幾張處理牌改成打全部（重構） */
   nextHandleAll?: number;
   /** 接下來幾張牌會再執行一次（Code Review） */

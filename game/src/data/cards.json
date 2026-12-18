@@ -1067,7 +1067,7 @@
       }
     ],
     "handoverValue": 7,
-    "hardOnly": true
+    "hellOnly": true
   },
   {
     "id": "blame_back",
@@ -1084,6 +1084,58 @@
       }
     ],
     "handoverValue": 8
+  },
+  {
+    "id": "google_it",
+    "name": "「先 Google 一下」",
+    "cost": 0,
+    "type": "mindset",
+    "rarity": "common",
+    "text": "抽 1 張。（消耗）",
+    "effects": [
+      {
+        "type": "draw",
+        "amount": 1
+      }
+    ],
+    "handoverValue": 2,
+    "hardOnly": true
+  },
+  {
+    "id": "third_coffee",
+    "name": "第三杯咖啡",
+    "cost": 0,
+    "type": "mindset",
+    "rarity": "rare",
+    "text": "體力 +1，失去 2 精神。（消耗）",
+    "effects": [
+      {
+        "type": "energy",
+        "amount": 1
+      },
+      {
+        "type": "loseSanity",
+        "amount": 2
+      }
+    ],
+    "handoverValue": 3,
+    "hardOnly": true
+  },
+  {
+    "id": "crunch_night",
+    "name": "死線前一晚",
+    "cost": 1,
+    "type": "mindset",
+    "rarity": "epic",
+    "text": "這回合之後打的處理牌，每一下翻倍（加成算完再翻）。回合結束失去 5 精神。",
+    "effects": [
+      {
+        "type": "crunch",
+        "cost": 5
+      }
+    ],
+    "handoverValue": 6,
+    "hellOnly": true
   },
   {
     "id": "automated_task",

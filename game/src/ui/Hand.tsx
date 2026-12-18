@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { play } from './audio';
-import { damagePer, damageTimes, effectiveCost, getCard, handleBonus, needsTarget } from '../engine/combat';
+import { damagePer, damageTimes, effectiveCost, getCard, handleBonus, handleMult, needsTarget } from '../engine/combat';
 import type { CardDef, CardInstance, CombatState } from '../engine/types';
 import { CardView } from './CardView';
 
@@ -14,7 +14,7 @@ export function liveText(state: CombatState, card: CardDef, inst: CardInstance):
   const hasDamage = card.effects.some((e) => e.type === 'damage');
   for (const e of card.effects) {
     if (e.type !== 'damage') continue;
-    const now = damagePer(state, e, handleBonus(state, card));
+    const now = damagePer(state, e, handleBonus(state, card), handleMult(state, card));
     const times = damageTimes(state, e);
     if (now !== e.amount || times !== (e.times ?? 1)) parts.push(`處理 ${now}${times > 1 ? ` ×${times}` : ''}`);
   }

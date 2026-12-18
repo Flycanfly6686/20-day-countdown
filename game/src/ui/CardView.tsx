@@ -44,6 +44,7 @@ export function CardView({ card, cost = card.cost, disabled, selected, footer, s
   const classes = ['card', `card-${card.type}`, `rarity-${card.rarity}`, `card-${size}`];
   if (card.id.endsWith('+')) classes.push('upgraded');
   if (card.hardOnly) classes.push('hard-only');
+  if (card.hellOnly) classes.push('hell-only');
   if (card.text.length > 40) classes.push('long-text');
   else if (card.text.length > 30) classes.push('mid-text');
   if (disabled) classes.push('disabled');

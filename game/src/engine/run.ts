@@ -65,6 +65,8 @@ export interface DifficultyDef {
   rates: { legendary: number; epic: number; rare: number };
   /** 抽卡池加入困難專屬卡 */
   hardCards: boolean;
+  /** 抽卡池加入地獄專屬卡 */
+  hellCards?: boolean;
 }
 
 export const DIFFICULTIES: Record<Difficulty, DifficultyDef> = {
@@ -84,10 +86,10 @@ export const DIFFICULTIES: Record<Difficulty, DifficultyDef> = {
   },
   hell: {
     id: 'hell', icon: '💀', label: '地獄', unlock: '走完一次困難模式的驗收',
-    desc: '工作量最高 ×1.6、施壓 +2（逐週加重）、動搖上限 34、起始精神 55、每週末多一張雜事、驗收時小桓多一個壞習慣、驗收 Boss 血量 ×1.5。',
+    desc: '工作量最高 ×1.6、施壓 +2（逐週加重）、動搖上限 34、起始精神 55、每週末多一張雜事、驗收時小桓多一個壞習慣、驗收 Boss 血量 ×1.5。抽卡池再加入地獄專屬卡（翻倍、多打一下）。',
     workloadMul: 1.6, pressureBonus: 2, deadlineDelta: 0, waverMax: 34, startSanity: 55,
     finalExtraChores: 1, finalBossHp: 1.5, weeklyChores: 1,
-    rates: { legendary: 0.05, epic: 0.18, rare: 0.35 }, hardCards: true,
+    rates: { legendary: 0.05, epic: 0.18, rare: 0.35 }, hardCards: true, hellCards: true,
   },
 };
 
@@ -224,9 +226,9 @@ export const GACHA_RATES: { rarity: GachaRarity; rate: number }[] = [
 
 export const BASE_TICKETS = 2;
 
-export function gachaPool(rarity: GachaRarity, hardCards = false): string[] {
+export function gachaPool(rarity: GachaRarity, hardCards = false, hellCards = false): string[] {
   return allCards()
-    .filter((card) => card.rarity === rarity && !card.token && (hardCards || !card.hardOnly))
+    .filter((card) => card.rarity === rarity && !card.token && (hardCards || !card.hardOnly) && (hellCards || !card.hellOnly))
     .map((card) => card.id);
 }
 
@@ -260,8 +262,9 @@ export function gachaPull(seed: number, n: number, difficulty: Difficulty = 'nor
     return v;
   };
   const hard = DIFFICULTIES[difficulty].hardCards;
+  const hell = DIFFICULTIES[difficulty].hellCards ?? false;
   const pick = (rarity: GachaRarity) => {
-    const pool = gachaPool(rarity, hard);
+    const pool = gachaPool(rarity, hard, hell);
     return pool[Math.floor(rand() * pool.length)];
   };
   const pulls = Array.from({ length: n }, () => pick(rollRarity(rand(), difficulty)));

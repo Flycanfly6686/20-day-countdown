@@ -241,9 +241,14 @@ export function handleBonus(s: CombatState, card: CardDef): number {
   return (s.handleBonusTurn ?? 0) + OVERDRIVE_DAMAGE * (s.powers.overdrive ?? 0);
 }
 
+/** 一張處理牌現在的倍率（死線前一晚） */
+export function handleMult(s: CombatState, card: CardDef): number {
+  return card.type === 'handle' ? 1 + (s.handleMultTurn ?? 0) : 1;
+}
+
 /** 這個傷害效果現在每下會處理多少 */
-export function damagePer(s: CombatState, effect: Extract<Effect, { type: 'damage' }>, bonus: number): number {
-  return (
+export function damagePer(s: CombatState, effect: Extract<Effect, { type: 'damage' }>, bonus: number, mult = 1): number {
+  return mult * (
     effect.amount +
     (effect.perHandle ?? 0) * s.handlesPlayedThisTurn +
     (effect.perCard ?? 0) * (s.cardsPlayedThisTurn ?? 0) +
@@ -263,11 +268,11 @@ export function damageTimes(s: CombatState, effect: Extract<Effect, { type: 'dam
   return base + (isMultiHit(effect) ? s.powers.multitask ?? 0 : 0);
 }
 
-function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefined, bonus = 0, self?: CardInstance) {
+function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefined, bonus = 0, self?: CardInstance, mult = 1) {
   switch (effect.type) {
     case 'damage': {
       const targets = effect.target === 'all' ? s.enemies : target ? [target] : [];
-      const per = damagePer(s, effect, bonus);
+      const per = damagePer(s, effect, bonus, mult);
       const times = damageTimes(s, effect);
       for (const t of targets) {
         t.workload -= per * times;
@@ -275,7 +280,7 @@ function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefi
       }
       if (effect.alsoOther && target) {
         const other = secondTarget(s, target);
-        const extra = effect.alsoOther + bonus;
+        const extra = (effect.alsoOther + bonus) * mult;
         other.workload -= extra;
         log(s, `　→「${other.name}」工作量 -${extra}`);
       }
@@ -372,6 +377,11 @@ function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefi
       s.handleBonusTurn = (s.handleBonusTurn ?? 0) + effect.amount;
       log(s, `　→ 這回合處理牌每一下處理 +${s.handleBonusTurn}`);
       break;
+    case 'crunch':
+      s.handleMultTurn = (s.handleMultTurn ?? 0) + 1;
+      s.crunchCost = (s.crunchCost ?? 0) + effect.cost;
+      log(s, `　→ 這回合處理牌每一下 ×${1 + s.handleMultTurn}，回合結束失去 ${s.crunchCost} 精神`);
+      break;
     case 'refactor':
       s.nextHandleAll = (s.nextHandleAll ?? 0) + 1;
       log(s, '　→ 下一張處理牌會打全部工作');
@@ -446,6 +456,8 @@ function startTurn(s: CombatState) {
   s.handlesPlayedThisTurn = 0;
   s.cardsPlayedThisTurn = 0;
   s.handleBonusTurn = 0;
+  s.handleMultTurn = 0;
+  s.crunchCost = 0;
   const extraDraw = s.nextTurnDraw;
   s.nextTurnEnergy = 0;
   s.nextTurnDraw = 0;
@@ -631,13 +643,14 @@ export function playCard(state: CombatState, uid: number, targetUid?: number): C
     log(s, '　→ 重構生效：這張改成打全部工作');
   }
   const bonus = handleBonus(s, card);
-  for (const effect of effects) applyEffect(s, effect, target, bonus, inst);
+  const mult = handleMult(s, card);
+  for (const effect of effects) applyEffect(s, effect, target, bonus, inst, mult);
   const isReplayCard = card.effects.some((e) => e.type === 'replay');
   if (!isReplayCard && (s.replayNext ?? 0) > 0) {
     s.replayNext! -= 1;
     log(s, '　→ Code Review：再執行一次');
     if (target && target.workload <= 0) target = s.enemies.find((e) => e.workload > 0);
-    for (const effect of effects) applyEffect(s, effect, target, bonus, inst);
+    for (const effect of effects) applyEffect(s, effect, target, bonus, inst, mult);
   }
   if (card.type === 'handle') s.handlesPlayedThisTurn += 1;
   s.cardsPlayedThisTurn = (s.cardsPlayedThisTurn ?? 0) + 1;
@@ -662,6 +675,11 @@ export function endTurn(state: CombatState): CombatState {
       log(s, `「${card.name}」還卡在手上`);
       for (const effect of card.endTurnInHand) applyEffect(s, effect, undefined);
     }
+  }
+  if (s.crunchCost) {
+    s.sanity -= s.crunchCost;
+    log(s, `⏰ 死線前一晚的代價：${s.actorName}精神 -${s.crunchCost}`);
+    s.crunchCost = 0;
   }
   for (const inst of s.hand) inst.free = undefined;
   // 會卡在手上的牌（例如野格的簽核單）不丟，其他的進棄牌堆
@@ -739,6 +757,8 @@ export interface EndTurnForecast {
   chores: number;
   /** 動搖值增加 */
   waver: number;
+  /** 死線前一晚的代價 */
+  crunch: number;
   /** 總共會扣的精神 */
   total: number;
 }
@@ -762,7 +782,8 @@ export function forecastEndTurn(s: CombatState): EndTurnForecast {
   }
   const deadline = s.enemies.filter((e) => e.workload > 0 && deadlineAfterTurn(e) <= 0).reduce((n, e) => n + e.deadlineDamage, 0);
   const blocked = Math.min(s.block, pressure);
-  return { pressure, blocked, deadline, chores, waver: s.waverMax === null ? 0 : waver, total: pressure - blocked + deadline + chores };
+  const crunch = s.crunchCost ?? 0;
+  return { pressure, blocked, deadline, chores, crunch, waver: s.waverMax === null ? 0 : waver, total: pressure - blocked + deadline + chores + crunch };
 }
 
 /** 意圖的完整說明，例如「回合結束時：扣你 4 精神（推託可擋）」 */
