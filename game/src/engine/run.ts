@@ -16,7 +16,7 @@ export const MAX_SANITY = 60;
 /** 下班回家睡一覺 */
 export const REST_HEAL = 10;
 /** 週末回血 */
-export const WEEKEND_HEAL = 25;
+export const WEEKEND_HEAL = MAX_SANITY;
 /** 午休吃頓好的 */
 export const LUNCH_HEAL = 15;
 /** 「交接會議」行程一次可以交的張數 */

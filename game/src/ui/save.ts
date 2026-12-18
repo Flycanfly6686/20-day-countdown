@@ -91,6 +91,8 @@ export interface RunState {
   memories: string[];
   /** 驗收大亂鬥的結果 */
   finalResult?: 'won' | 'lost';
+  /** 這週一早上的進度（失敗時可以從這裡重來；本身不再含 weekStart） */
+  weekStart?: RunState;
 }
 
 export interface SaveData {
@@ -152,6 +154,17 @@ export function listSlots(store: Storage | null = storage()): (SaveData | null)[
 export function autoInProgress(store: Storage | null = storage()): SaveData | null {
   const s = loadSlot(AUTO, store);
   return s && s.run.phase !== 'result' ? s : null;
+}
+
+/** 這局失敗了（崩潰、被慰留、驗收沒過）而且有週一的重來點 */
+export function canRetryWeek(r: RunState): boolean {
+  return !!r.weekStart && (r.collapsed || !!r.retained || r.finalResult === 'lost');
+}
+
+/** 自動存檔是一局失敗的結果、可以從那週一重來（主畫面的「重來」） */
+export function autoRetry(store: Storage | null = storage()): SaveData | null {
+  const s = loadSlot(AUTO, store);
+  return s && s.run.phase === 'result' && canRetryWeek(s.run) ? s : null;
 }
 
 /** 有沒有任何存檔（自動或手動） */

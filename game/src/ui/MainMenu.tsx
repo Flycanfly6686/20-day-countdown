@@ -4,7 +4,7 @@ import { DIFFICULTIES, DIFFICULTY_ORDER, difficultyDef, type Difficulty } from '
 import { AudioSliders } from './AudioControl';
 import { useOpenHelp } from './Help';
 import { PixelSprite } from './PixelSprite';
-import { AUTO, autoInProgress, deleteSlot, exportBackup, hasAnySave, importBackup, isUnlocked, listSlots, loadCleared, loadSlot, parseBackup, saveSlot, SLOT_COUNT, type RunState, type SaveData, type SlotId } from './save';
+import { AUTO, autoInProgress, autoRetry, deleteSlot, exportBackup, hasAnySave, importBackup, isUnlocked, listSlots, loadCleared, loadSlot, parseBackup, saveSlot, SLOT_COUNT, type RunState, type SaveData, type SlotId } from './save';
 import { AVATARS } from './sprites';
 
 const CAST = ['wang', 'shufu', 'fuli', 'ying_normal', 'bot_confident', 'yage', 'jing', 'yujia'];
@@ -41,13 +41,16 @@ interface MenuProps {
   onNew: () => void;
   onLoad: () => void;
   onContinue: () => void;
+  /** 從失敗那週的週一重來 */
+  onRetry?: () => void;
   onAlbum: () => void;
   onBackup: () => void;
 }
 
-export function MainMenu({ onNew, onLoad, onContinue, onAlbum, onBackup }: MenuProps) {
+export function MainMenu({ onNew, onLoad, onContinue, onRetry, onAlbum, onBackup }: MenuProps) {
   const openHelp = useOpenHelp();
   const auto = autoInProgress();
+  const retry = auto ? null : autoRetry();
   const hasAny = hasAnySave();
   return (
     <div className="page menu-page">
@@ -74,7 +77,12 @@ export function MainMenu({ onNew, onLoad, onContinue, onAlbum, onBackup }: MenuP
               ▶ 繼續（{dayLabel(auto.run.day)}）
             </button>
           )}
-          <button type="button" className={`btn big ${auto ? '' : 'primary'}`} onClick={onNew}>
+          {retry?.run.weekStart && onRetry && (
+            <button type="button" className="btn primary big" onClick={onRetry}>
+              ↩ 從{dayLabel(retry.run.weekStart.day)}重來（{difficultyDef(retry.run.difficulty).label}）
+            </button>
+          )}
+          <button type="button" className={`btn big ${auto || retry ? '' : 'primary'}`} onClick={onNew}>
             ✉ 開始遊戲
           </button>
           <button type="button" className="btn big" disabled={!hasAny} onClick={onLoad}>

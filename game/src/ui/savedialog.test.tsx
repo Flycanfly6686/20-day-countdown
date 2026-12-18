@@ -60,6 +60,17 @@ describe('手動存檔', () => {
     expect(menu).toContain('繼續');
   });
 
+  it('自動存檔是失敗的結局：主畫面出現「從週一重來」，贏了就沒有', () => {
+    const mon = startDay(freshRun(5, 'hell'), 5);
+    const menu = () =>
+      renderToString(<MainMenu onNew={() => {}} onLoad={() => {}} onContinue={() => {}} onRetry={() => {}} onAlbum={() => {}} onBackup={() => {}} />).replace(/<!-- -->/g, '');
+    saveSlot(AUTO, { ...mon, day: 7, collapsed: true, phase: 'result' });
+    expect(menu()).toContain('從第 2 週・週一重來（地獄）');
+    expect(menu()).not.toContain('▶ 繼續');
+    saveSlot(AUTO, { ...mon, day: 19, finalResult: 'won', phase: 'result' });
+    expect(menu()).not.toContain('重來');
+  });
+
   it('舊版存檔：最近一局沒打完的搬成自動存檔，原本的格子保留', () => {
     const older = { ...startDay(freshRun(1), 0), sanity: 11 };
     const newer = { ...startDay(freshRun(2), 0), sanity: 22 };

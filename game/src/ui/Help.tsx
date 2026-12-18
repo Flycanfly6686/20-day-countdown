@@ -123,7 +123,7 @@ export function HelpContent({ tab, onClose }: { tab: Tab; onClose: () => void })
           <Row icon={NODE_INFO.boss.icon} title="週五 Boss">
             每週最大的麻煩：王老大的慰留談話、兆大郎的臨時大案子、教會小桓。打完抽卡，再開一次交接會議（最多 {MAX_GIVE_PER_MEETING} 張）。
           </Row>
-          <Row icon="🏠" title="週末">回 {WEEKEND_HEAL} 精神，順便想起一些以前的事。</Row>
+          <Row icon="🏠" title="週末">精神回滿（{WEEKEND_HEAL}），順便想起一些以前的事。</Row>
           <Row icon={NODE_INFO.dayoff.icon} title="第 4 週週四：特休">驗收前一天，四選一。最後一次交接會議前會先提醒你。</Row>
           <Row icon={NODE_INFO.final.icon} title="第 4 週週五：交接驗收">驗收大亂鬥。你操控小桓打客戶「國軍」，交接 % 越高小桓越強。失敗可以重試一次。</Row>
           <Row icon="📷" title="回憶">每天早上、週末、特休都會想起一段往事，共 {MEMORIES.length} 段。收進主畫面的「回憶相簿」，收集越多，結局最後一幕越長。</Row>
@@ -140,7 +140,7 @@ export function HelpContent({ tab, onClose }: { tab: Tab; onClose: () => void })
           <Row icon="🖐" title="出牌">
             把牌<b>往上拖曳</b>就會打出。需要目標的牌，拖到某件工作上再放開（會出現黃色箭頭）。也可以直接點牌。
           </Row>
-          <Row icon="🧠" title="精神">小穎的血量（上限 {MAX_SANITY}），會帶到隔天。每天下班回 {REST_HEAL}、週末回 {WEEKEND_HEAL}。歸零就崩潰。</Row>
+          <Row icon="🧠" title="精神">小穎的血量（上限 {MAX_SANITY}），會帶到隔天。每天下班回 {REST_HEAL}、週末回滿。歸零就崩潰；崩潰或被慰留可以從那週的週一重來。</Row>
           <Row icon="🛡️" title="推託">擋施壓用的護盾。只在這回合有效，下回合開始歸零。</Row>
           <Row icon="⏎" title="結束回合">按「結束回合」。工作會照預告行動，然後你重新抽 5 張手牌。</Row>
           <h4>工作卡怎麼看</h4>

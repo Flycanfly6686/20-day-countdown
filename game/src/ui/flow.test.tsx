@@ -13,17 +13,21 @@ import {
   afterHandover,
   afterStory,
   beginNode,
+  canRetryWeek,
   chooseDayOff,
   chooseEvent,
+  endDay,
   finishRemote,
   freshRun,
   goToFinal,
   lunchEat,
+  retryWeek,
   shredCard,
   shredCards,
   startDay,
 } from './flow';
 import type { RunState } from './save';
+import { MAX_SANITY } from '../engine/run';
 
 function playBattle(s: CombatState): CombatState {
   while (s.status === 'playing' && s.turn <= 40) s = endTurn(aiPlayTurn(s));
@@ -154,5 +158,45 @@ describe('碎紙機一次 3 張', () => {
     const html = renderToString(<App initial={at([...freshRun(1).deck])} />).replace(/<!-- -->/g, '');
     expect(html).toContain('選最多 3 張牌');
     expect(html).toContain('碎掉選的 0 張');
+  });
+});
+
+describe('週末回滿、失敗從週一重來', () => {
+  function toMonday(r: RunState): RunState {
+    let next = endDay(r);
+    for (let i = 0; i < 50 && next.phase === 'story'; i++) next = afterStory(next);
+    return next;
+  }
+
+  it('所有難度週末精神回滿', () => {
+    for (const d of ['normal', 'hard', 'hell'] as const) {
+      const mon = toMonday({ ...freshRun(3, d), day: 4, node: 'boss', sanity: 5 });
+      expect(mon.day).toBe(5);
+      expect(mon.sanity).toBe(MAX_SANITY);
+    }
+  });
+
+  it('週一記下重來點；崩潰後回到那天早上，之後的進度都還原', () => {
+    const mon = toMonday({ ...freshRun(3, 'hell'), day: 4, node: 'boss', sanity: 5 });
+    expect(mon.weekStart?.day).toBe(5);
+    expect(mon.weekStart?.weekStart).toBeUndefined();
+    const dead: RunState = { ...mon, day: 8, deck: [...mon.deck, 'grind'], given: ['grind'], sanity: 0, collapsed: true, phase: 'result', battle: null };
+    expect(canRetryWeek(dead)).toBe(true);
+    expect(renderToString(<App initial={dead} />).replace(/<!-- -->/g, '')).toContain('從第 2 週・週一重來（精神 60/60）');
+    const again = retryWeek(dead);
+    expect(again.day).toBe(5);
+    expect(again.collapsed).toBe(false);
+    expect(again.sanity).toBe(MAX_SANITY);
+    expect(again.deck).toEqual(mon.weekStart!.deck);
+    expect(again.given).toEqual(mon.weekStart!.given);
+    expect(again.weekStart?.day).toBe(5);
+  });
+
+  it('第 1 週也有重來點；贏了或舊存檔沒有重來點就不顯示', () => {
+    const day0 = startDay(afterStory(freshRun(4)), 0);
+    expect(day0.weekStart?.day).toBe(0);
+    expect(canRetryWeek({ ...day0, finalResult: 'won' })).toBe(false);
+    expect(canRetryWeek({ ...day0, collapsed: true, weekStart: undefined })).toBe(false);
+    expect(canRetryWeek({ ...day0, retained: true })).toBe(true);
   });
 });

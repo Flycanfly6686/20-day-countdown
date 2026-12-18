@@ -41,6 +41,7 @@ import {
   afterStory,
   beginNode,
   brawlStatsOf,
+  canRetryWeek,
   chooseDayOff,
   chooseEvent,
   endingOf,
@@ -50,6 +51,7 @@ import {
   handoverOf,
   lunchEat,
   meetingsLeftAfter,
+  retryWeek,
   shredCards,
   startDay,
 } from './flow';
@@ -157,6 +159,10 @@ function Game({ initial }: { initial?: RunState }) {
         onNew={() => setScreen({ kind: 'new' })}
         onLoad={() => setScreen({ kind: 'load' })}
         onContinue={() => loadGame(AUTO)}
+        onRetry={() => {
+          const s = loadSlot(AUTO);
+          if (s) startRun(retryWeek(s.run));
+        }}
         onAlbum={() => setScreen({ kind: 'album' })}
         onBackup={() => setScreen({ kind: 'backup' })}
       />
@@ -528,7 +534,12 @@ function Game({ initial }: { initial?: RunState }) {
             <li>擺爛↔責任感：{run.slider > 0 ? `+${run.slider}` : run.slider}</li>
             <li>交給小桓：{given.length} 張（其中雜事 {choresGiven} 張）｜驗收時的小桓：{stats.version}</li>
           </ul>
-          <button type="button" className="btn primary big" onClick={() => startRun(freshRun(undefined, diff.id))}>
+          {canRetryWeek(run) && run.weekStart && (
+            <button type="button" className="btn primary big" onClick={() => startRun(retryWeek(run))}>
+              ↩ 從{dayLabel(run.weekStart.day)}重來（精神 {run.weekStart.sanity}/{MAX_SANITY}）
+            </button>
+          )}
+          <button type="button" className={`btn big${canRetryWeek(run) ? '' : ' primary'}`} onClick={() => startRun(freshRun(undefined, diff.id))}>
             在這個存檔再離職一次（{diff.label}）
           </button>
           {nextDiff && nextOpen && (

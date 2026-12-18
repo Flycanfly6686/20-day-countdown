@@ -13,6 +13,7 @@ import {
   MORNING_SCENES,
   TOTAL_DAYS,
   WEEKEND_SCENES,
+  weekdayOf,
   weekOf,
   type BattleKind,
   type NodeKind,
@@ -118,8 +119,18 @@ const story = (r: RunState, id: string, then: StoryNext): RunState => ({ ...r, p
 /** 開始某一天：有早晨回憶就先播 */
 export function startDay(r: RunState, day: number): RunState {
   const next: RunState = { ...r, day, node: undefined, battle: null, picked: [], eventId: undefined, eventChoice: undefined };
+  // 每週一早上記一個重來點
+  if (weekdayOf(day) === 0) next.weekStart = { ...next, weekStart: undefined };
   const scene = MORNING_SCENES[day];
   return scene ? story(next, scene, { kind: 'enter', day }) : enterDay(next, day);
+}
+
+export { canRetryWeek } from './save';
+
+/** 從失敗那週的週一早上重來 */
+export function retryWeek(r: RunState): RunState {
+  if (!r.weekStart) return r;
+  return startDay(r.weekStart, r.weekStart.day);
 }
 
 /** 進入今天的行程：固定行程直接開始，否則去月曆選 */
