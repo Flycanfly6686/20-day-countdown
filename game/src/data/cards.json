@@ -865,7 +865,7 @@
     "cost": 1,
     "type": "mindset",
     "rarity": "rare",
-    "text": "這回合之後打的處理牌，每次處理 +3（可疊加）。抽 1 張。",
+    "text": "這回合之後打的處理牌，每一下處理 +3（可疊加）。抽 1 張。",
     "effects": [
       {
         "type": "momentum",
@@ -886,7 +886,7 @@
     "cost": 1,
     "type": "mindset",
     "rarity": "epic",
-    "text": "心法（3 回合）：處理牌每次處理 +2；每回合開始失去 2 精神。",
+    "text": "心法（3 回合）：處理牌每一下處理 +2；每回合開始失去 2 精神。",
     "effects": [
       {
         "type": "power",
@@ -1001,6 +1001,89 @@
     "exhaust": true,
     "handoverValue": 3,
     "hardOnly": true
+  },
+  {
+    "id": "reply_one_by_one",
+    "name": "一則一則回訊息",
+    "cost": 1,
+    "type": "handle",
+    "rarity": "common",
+    "text": "處理 1，連續 5 次。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 1,
+        "times": 5
+      }
+    ],
+    "handoverValue": 2,
+    "hardOnly": true
+  },
+  {
+    "id": "bug_bash",
+    "name": "批次修 bug",
+    "cost": 2,
+    "type": "handle",
+    "rarity": "rare",
+    "text": "處理 3，連續 4 次。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 3,
+        "times": 4
+      }
+    ],
+    "handoverValue": 5,
+    "hardOnly": true
+  },
+  {
+    "id": "for_loop",
+    "name": "「for 迴圈跑一遍」",
+    "cost": 1,
+    "type": "handle",
+    "rarity": "rare",
+    "text": "處理 2。這回合每打過 1 張處理牌，多打 1 次。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 2,
+        "timesPerHandle": 1
+      }
+    ],
+    "handoverValue": 5,
+    "hardOnly": true
+  },
+  {
+    "id": "multitask",
+    "name": "多開視窗",
+    "cost": 1,
+    "type": "mindset",
+    "rarity": "epic",
+    "text": "心法（3 回合）：連打的處理牌（一次打 2 下以上）每張多打 1 次。",
+    "effects": [
+      {
+        "type": "power",
+        "power": "multitask"
+      }
+    ],
+    "handoverValue": 7,
+    "hardOnly": true
+  },
+  {
+    "id": "blame_back",
+    "name": "把鍋甩回去",
+    "cost": 1,
+    "type": "blame",
+    "rarity": "epic",
+    "text": "處理量等於你現在的推託。",
+    "effects": [
+      {
+        "type": "damage",
+        "amount": 0,
+        "fromBlock": true
+      }
+    ],
+    "handoverValue": 8
   },
   {
     "id": "automated_task",

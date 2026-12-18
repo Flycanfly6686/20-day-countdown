@@ -1,5 +1,5 @@
 export type CardType = 'handle' | 'dodge' | 'blame' | 'mindset' | 'chore';
-export type PowerId = 'dodgeDiscount' | 'headphones' | 'resignDraft' | 'overdrive';
+export type PowerId = 'dodgeDiscount' | 'headphones' | 'resignDraft' | 'overdrive' | 'multitask';
 /** 普通／稀有／史詩／傳說；雜事另外一類 */
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'chore';
 
@@ -17,6 +17,10 @@ export type Effect =
       alsoOther?: number;
       /** 這回合每打過 1 張牌（任何牌），傷害再加這麼多 */
       perCard?: number;
+      /** 這回合每打過 1 張處理牌，多打這麼多下 */
+      timesPerHandle?: number;
+      /** 再加上目前的推託值 */
+      fromBlock?: boolean;
     }
   | { type: 'heal'; amount: number }
   /** 目標這回合施壓減半 */
@@ -36,7 +40,7 @@ export type Effect =
   | { type: 'power'; power: PowerId; amount?: number }
   /** 動搖值 -amount（王老大的慰留談話） */
   | { type: 'calm'; amount: number }
-  /** 這回合之後打的處理牌，每次處理 +amount（可疊加） */
+  /** 這回合之後打的處理牌，每一下處理 +amount（可疊加） */
   | { type: 'momentum'; amount: number }
   /** 下一張處理牌改成打全部工作 */
   | { type: 'refactor' }

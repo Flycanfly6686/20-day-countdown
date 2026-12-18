@@ -1,4 +1,4 @@
-import { canPlay, canUpgrade, damagePer, effectiveCost, getCard, getIntent, handleBonus, playCard, pressureOf, secondTarget } from './combat';
+import { canPlay, canUpgrade, damagePer, damageTimes, isMultiHit, effectiveCost, getCard, getIntent, handleBonus, playCard, pressureOf, secondTarget } from './combat';
 import type { CardDef, CombatState, EnemyState } from './types';
 
 /** 這回合敵人會造成的可擋壓力 */
@@ -27,7 +27,7 @@ function waverUrgency(s: CombatState): number {
 /** 這張牌現在打出去的總傷害（含連打與心流加成） */
 function damageOf(s: CombatState, e: Extract<CardDef['effects'][number], { type: 'damage' }>, card: CardDef): number {
   const mult = (s.replayNext ?? 0) > 0 ? 2 : 1;
-  return damagePer(s, e, handleBonus(s, card)) * (e.times ?? 1) * mult;
+  return damagePer(s, e, handleBonus(s, card)) * damageTimes(s, e) * mult;
 }
 
 function singleDamage(s: CombatState, card: CardDef): number {
@@ -72,8 +72,9 @@ function scoreCard(s: CombatState, card: CardDef, target: EnemyState | undefined
         if (e.alsoOther && target) {
           const other = secondTarget(s, target);
           const left = other.uid === target.uid ? Math.max(0, other.workload - amount) : other.workload;
-          score += Math.min(e.alsoOther, left);
-          if (other.uid !== target.uid && e.alsoOther >= other.workload) score += 8 + intentPressure(other);
+          const extra = e.alsoOther + handleBonus(s, card);
+          score += Math.min(extra, left);
+          if (other.uid !== target.uid && extra >= other.workload) score += 8 + intentPressure(other);
         }
         break;
       }
@@ -124,7 +125,12 @@ function scoreCard(s: CombatState, card: CardDef, target: EnemyState | undefined
         break;
       }
       case 'power':
-        score += (e.power === 'resignDraft' ? 1.5 : 1) * (s.turn <= 2 ? 14 : 6);
+        if (e.power === 'multitask') {
+          // 牌庫裡有連打牌才值得
+          const pile = [...s.hand, ...s.drawPile, ...s.discard].map((c) => getCard(c.cardId));
+          const multi = pile.filter((c) => c.effects.some((x) => x.type === 'damage' && isMultiHit(x))).length;
+          score += Math.min(multi, 3) * (s.turn <= 2 ? 5 : 2.5);
+        } else score += (e.power === 'resignDraft' ? 1.5 : 1) * (s.turn <= 2 ? 14 : 6);
         break;
       case 'calm':
         score += Math.min(e.amount, s.waver) * waverUrgency(s);

@@ -102,13 +102,13 @@ export function ActorPanel({ state, face, name, label, popups, shaking }: {
             const left = state.powerTurns?.[p] ?? POWER_TURNS;
             return (
               <span className={`chip power${left === 0 ? ' last' : ''}`} key={p} title={left === 0 ? '這是最後一回合，下回合開始失效' : `還會再撐 ${left} 回合`}>
-                {p === 'overdrive' ? '🔥' : '✨'} {POWER_NAMES[p]}
+                {p === 'overdrive' ? '🔥' : p === 'multitask' ? '🪟' : '✨'} {POWER_NAMES[p]}
                 {n > 1 ? ` ×${n}` : ''}
                 <small className="power-left">{left === 0 ? '最後一回合' : `剩 ${left} 回合`}</small>
               </span>
             );
           })}
-          {(state.handleBonusTurn ?? 0) > 0 && <span className="chip power" title="這回合處理牌每次處理的加成">📈 越做越順 +{state.handleBonusTurn}</span>}
+          {(state.handleBonusTurn ?? 0) > 0 && <span className="chip power" title="這回合處理牌每一下處理的加成">📈 越做越順 +{state.handleBonusTurn}</span>}
           {(state.nextHandleAll ?? 0) > 0 && <span className="chip power" title="下一張處理牌會打全部工作">🔁 重構待命{state.nextHandleAll! > 1 ? ` ×${state.nextHandleAll}` : ''}</span>}
           {(state.replayNext ?? 0) > 0 && <span className="chip power" title="下一張牌會再執行一次">🔍 Code Review 待命{state.replayNext! > 1 ? ` ×${state.replayNext}` : ''}</span>}
         </div>

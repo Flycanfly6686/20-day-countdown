@@ -41,6 +41,7 @@ export const POWER_NAMES: Record<PowerId, string> = {
   headphones: '耳機一戴',
   resignDraft: '離職信草稿',
   overdrive: '爆肝模式',
+  multitask: '多開視窗',
 };
 const UPGRADED = new Map<string, CardDef>();
 
@@ -242,7 +243,24 @@ export function handleBonus(s: CombatState, card: CardDef): number {
 
 /** 這個傷害效果現在每下會處理多少 */
 export function damagePer(s: CombatState, effect: Extract<Effect, { type: 'damage' }>, bonus: number): number {
-  return effect.amount + (effect.perHandle ?? 0) * s.handlesPlayedThisTurn + (effect.perCard ?? 0) * (s.cardsPlayedThisTurn ?? 0) + bonus;
+  return (
+    effect.amount +
+    (effect.perHandle ?? 0) * s.handlesPlayedThisTurn +
+    (effect.perCard ?? 0) * (s.cardsPlayedThisTurn ?? 0) +
+    (effect.fromBlock ? s.block : 0) +
+    bonus
+  );
+}
+
+/** 連打的牌（一次打 2 下以上）：多開視窗每層讓它多打 1 下 */
+export function isMultiHit(effect: Extract<Effect, { type: 'damage' }>): boolean {
+  return (effect.times ?? 1) > 1 || (effect.timesPerHandle ?? 0) > 0;
+}
+
+/** 這個傷害效果現在會打幾下 */
+export function damageTimes(s: CombatState, effect: Extract<Effect, { type: 'damage' }>): number {
+  const base = (effect.times ?? 1) + (effect.timesPerHandle ?? 0) * s.handlesPlayedThisTurn;
+  return base + (isMultiHit(effect) ? s.powers.multitask ?? 0 : 0);
 }
 
 function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefined, bonus = 0, self?: CardInstance) {
@@ -250,15 +268,16 @@ function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefi
     case 'damage': {
       const targets = effect.target === 'all' ? s.enemies : target ? [target] : [];
       const per = damagePer(s, effect, bonus);
-      const times = effect.times ?? 1;
+      const times = damageTimes(s, effect);
       for (const t of targets) {
         t.workload -= per * times;
         log(s, `　→「${t.name}」工作量 -${per}${times > 1 ? ` ×${times}` : ''}`);
       }
       if (effect.alsoOther && target) {
         const other = secondTarget(s, target);
-        other.workload -= effect.alsoOther;
-        log(s, `　→「${other.name}」工作量 -${effect.alsoOther}`);
+        const extra = effect.alsoOther + bonus;
+        other.workload -= extra;
+        log(s, `　→「${other.name}」工作量 -${extra}`);
       }
       break;
     }
@@ -351,7 +370,7 @@ function applyEffect(s: CombatState, effect: Effect, target: EnemyState | undefi
       break;
     case 'momentum':
       s.handleBonusTurn = (s.handleBonusTurn ?? 0) + effect.amount;
-      log(s, `　→ 這回合處理牌每次處理 +${s.handleBonusTurn}`);
+      log(s, `　→ 這回合處理牌每一下處理 +${s.handleBonusTurn}`);
       break;
     case 'refactor':
       s.nextHandleAll = (s.nextHandleAll ?? 0) + 1;

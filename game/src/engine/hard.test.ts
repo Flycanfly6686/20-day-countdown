@@ -26,7 +26,10 @@ function uid(s: CombatState, cardId: string): number {
   return inst.uid;
 }
 
-const HARD_IDS = ['on_a_roll', 'overdrive', 'combo', 'refactor', 'automation_script', 'code_review', 'abstraction', 'upgrade_kit'];
+const HARD_IDS = [
+  'on_a_roll', 'overdrive', 'combo', 'refactor', 'automation_script', 'code_review', 'abstraction', 'upgrade_kit',
+  'reply_one_by_one', 'bug_bash', 'for_loop', 'multitask',
+];
 
 describe('難度', () => {
   it('困難／地獄：第 3 週起工作量、施壓、期限照難度調整', () => {

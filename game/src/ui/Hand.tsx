@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { play } from './audio';
-import { damagePer, effectiveCost, getCard, handleBonus, needsTarget } from '../engine/combat';
+import { damagePer, damageTimes, effectiveCost, getCard, handleBonus, needsTarget } from '../engine/combat';
 import type { CardDef, CardInstance, CombatState } from '../engine/types';
 import { CardView } from './CardView';
 
@@ -15,7 +15,8 @@ export function liveText(state: CombatState, card: CardDef, inst: CardInstance):
   for (const e of card.effects) {
     if (e.type !== 'damage') continue;
     const now = damagePer(state, e, handleBonus(state, card));
-    if (now !== e.amount) parts.push(`處理 ${now}${(e.times ?? 1) > 1 ? ` ×${e.times}` : ''}`);
+    const times = damageTimes(state, e);
+    if (now !== e.amount || times !== (e.times ?? 1)) parts.push(`處理 ${now}${times > 1 ? ` ×${times}` : ''}`);
   }
   if (card.type === 'handle' && hasDamage && (state.nextHandleAll ?? 0) > 0) parts.push('打全部工作');
   if ((state.replayNext ?? 0) > 0 && !card.effects.some((e) => e.type === 'replay') && card.cost !== null) parts.push('會執行兩次');
